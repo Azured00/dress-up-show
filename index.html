@@ -48,6 +48,14 @@ h2{font-size:28px}
 label{display:flex;flex-direction:column;gap:4px;font-size:16px;text-align:left}
 input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:22px;font-weight:800;background:#fff;width:100%}
 .names{display:flex;flex-direction:column;gap:10px;width:100%}
+.resetpts{align-self:center;background:none;border:0;text-decoration:underline;font-weight:800;font-size:14px;min-height:44px;cursor:pointer}
+#app.shop{max-width:720px}
+.shopwho{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:800}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding-bottom:8px}
+.good{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px}
+.good svg{height:150px;width:100%}
+.good b{font-family:var(--display);font-size:20px}
+.good small{font-size:12px}
 .star-pic{display:block;flex:none;width:auto;height:min(24vh,340px);margin:0 auto}
 /* wide screens: she stands beside the menu so the buttons stay in view */
 @media (min-width:1000px) and (orientation:landscape){.star-pic{position:fixed;top:50%;transform:translateY(-50%);height:min(70vh,700px);right:calc(50% + 334px);width:min(calc(50vw - 344px),330px);object-fit:contain}}
@@ -212,7 +220,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
   .dress .dollbox{grid-column:1;grid-row:2 / 6;min-height:0}
   .dress .groups{grid-column:2;grid-row:2}
   .dress .subs{grid-column:2;grid-row:3}
-  .dress .opts{grid-column:2;grid-row:4;min-height:0;align-items:flex-start;overflow-y:auto}
+  .dress .opts{flex-wrap:wrap;align-content:flex-start;grid-column:2;grid-row:4;min-height:0;align-items:flex-start;overflow-y:auto}
   .dress #done,.dress .savebar{grid-column:2;grid-row:5}
   .dress .tabs{flex-wrap:wrap;overflow:visible}
   .dollbox svg{max-height:640px}
@@ -296,7 +304,7 @@ const HAIR = [
 
 // 5. The hat names. Each hat is drawn in the drawHat part further down.
 //    Want a new hat? Add its name here, then draw it in drawHat!
-const HATS = ["None", "Crown", "Top Hat", "Halo", "Beanie", "Bow", "Hair clips"];
+const HATS = ["None", "Crown", "Top Hat", "Halo", "Beanie", "Bow", "Hair clips", "Tiara", "Cat ears", "Flower crown"];
 
 // 6a. The bodies, and skin colors. How each body is drawn is in the doll part below.
 const BODIES = ["Woman", "Man", "Child"];
@@ -326,7 +334,8 @@ const JACKETS    = ["None", "Jacket"];
 const BAGS       = ["None", "Heart bag"];
 
 // 8. Things to hold. Each one is drawn in drawHeld further down.
-const HELD = ["Nothing", "Handbag", "Flower", "Balloon", "Magic wand", "Umbrella", "Ice cream", "Teddy bear"];
+const HELD = ["Nothing", "Handbag", "Flower", "Balloon", "Magic wand", "Umbrella", "Ice cream", "Teddy bear", "Cupcake", "Puppy"];
+const WINGS = ["None", "Fairy wings"];
 
 // 9. Makeup! The first one in each list is "no makeup", so keep it first.
 const LIPS = [
@@ -367,6 +376,17 @@ const POINTS = {
 const PRIZES = [
 ];
 
+// The Shop! Things you buy with points. Change the prices any way you like.
+// The name has to match a hat, a thing to hold, or wings from the lists above.
+const SHOP = [
+  { name: "Cupcake",      points: 40 },
+  { name: "Cat ears",     points: 60 },
+  { name: "Flower crown", points: 80 },
+  { name: "Tiara",        points: 120 },
+  { name: "Puppy",        points: 160 },
+  { name: "Fairy wings",  points: 200 },
+];
+
 // 12. Spell Lab! These are the color words a spell understands.
 //     Add a new word and it works in a spell right away. Try adding   mint: "#7fffd4",
 const SPELL_COLORS = {
@@ -393,7 +413,7 @@ function defaultOutfit() {
     top: pick(0), pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
     bottom: pick(8), style: 0, shoes: pick(11),
     hat: 0, held: 0, heldColor: pick(0), lips: null, eyes: null, blush: null,
-    shoeStyle: 0, jacket: 0, jacketColor: "#b9a2e8", bag: 0, bagColor: "#f7a8cc",
+    shoeStyle: 0, jacket: 0, jacketColor: "#b9a2e8", bag: 0, bagColor: "#f7a8cc", wings: 0,
   };
 }
 
@@ -410,7 +430,7 @@ function lilyOutfit() {
 const BASICS = {
   top: "#fafafa", pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
   bottom: "#9aa7c7", style: 0, shoes: "#fafafa", shoeStyle: 0,
-  hat: 0, held: 0, jacket: 0, bag: 0, lips: null, eyes: null, blush: null,
+  hat: 0, held: 0, jacket: 0, bag: 0, wings: 0, lips: null, eyes: null, blush: null,
 };
 // The man starts with short hair, a tee and pants.
 const MAN_LOOK = () => ({ ...BASICS, hairStyle: HAIR_STYLES.indexOf("Pixie"), top: "#3c64e6", bottom: "#3a4266", shoes: "#282830" });
@@ -456,6 +476,16 @@ function drawHat(name) {
     case "Bow":
       return `<path d="M100 34 L70 18 L70 50Z M100 34 L130 18 L130 50Z" fill="#ff5fa2" stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"/>
               <circle cx="100" cy="34" r="8" fill="#e0357f" stroke="#3b1d5c" stroke-width="3"/>`;
+    case "Tiara":
+      return `<path d="M76 43 L80 30 L89 38 L100 22 L111 38 L120 30 L124 43 Q100 35 76 43Z" fill="#cfe8ff" stroke="#3b1d5c" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="100" cy="33" r="3.5" fill="#ff4fa0"/><circle cx="87" cy="39" r="2" fill="#9a5fe0"/><circle cx="113" cy="39" r="2" fill="#9a5fe0"/>`;
+    case "Cat ears":
+      return [-1, 1].map(d => `<path d="M${100 + d * 32} 49 L${100 + d * 34} 17 L${100 + d * 8} 36Z" fill="#4a3a5c" stroke="#3b1d5c" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M${100 + d * 28} 42 L${100 + d * 30} 26 L${100 + d * 16} 36Z" fill="#ff9ac6"/>`).join("");
+    case "Flower crown":
+      return `<path d="M70 50 Q100 26 130 50" fill="none" stroke="#3f9d5a" stroke-width="5" stroke-linecap="round"/>` +
+        [[72, 48, "#ff8fc4"], [85, 39, "#ffe146"], [100, 35, "#c79bf2"], [115, 39, "#7ad0ff"], [128, 48, "#ff8fc4"]]
+          .map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="7" fill="${f}" stroke="#3b1d5c" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/>`).join("");
     case "Hair clips": {
       const star = (x, y, r, f) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3}Z" fill="${f}" stroke="#3b1d5c" stroke-width="1.2" stroke-linejoin="round"/>`;
       return `<rect x="68" y="51" width="14" height="6" rx="3" transform="rotate(-35 75 54)" fill="#ff8fc4" stroke="#3b1d5c" stroke-width="1.5"/>
@@ -469,6 +499,38 @@ function drawHat(name) {
 }
 
 let dollUid = 0;
+
+function drawWings(name) {
+  if (name !== "Fairy wings") return "";
+  return [1, -1].map(d => `<g transform="translate(100 0) scale(${d} 1) translate(-100 0)"><path d="M108 130 Q150 70 176 98 Q188 128 116 152Z" fill="#cdeeff" stroke="#3b1d5c" stroke-width="2"/><path d="M114 154 Q180 156 166 188 Q146 206 110 166Z" fill="#f3d4ff" stroke="#3b1d5c" stroke-width="2"/><path d="M122 140 L164 104 M124 162 L156 180" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>`).join("");
+}
+
+// Paper cut-outs: the white edge, and the little tabs that clothes and items have.
+const cutFilter = id => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-30" y="-40" width="260" height="390" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/><feComponentTransfer result="edge"><feFuncA type="linear" slope="18" intercept="-1.2"/></feComponentTransfer>
+  <feFlood flood-color="#fff"/><feComposite in2="edge" operator="in" result="paper"/>
+  <feDropShadow in="paper" dx="2" dy="4" stdDeviation="2.5" flood-color="#3b1d5c" flood-opacity=".35" result="card"/>
+  <feMerge><feMergeNode in="card"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+// d is which way the tab sticks out: -1 left, 1 right
+const paperTab = ([x, y, d]) => `<g transform="translate(${x} ${y}) scale(${d} 1)"><path d="M-6 -7 H9 Q13 -7 13 -3 V3 Q13 7 9 7 H-6Z" fill="#fff" stroke="#8f77c4" stroke-width="1.3"/><path d="M4 -7 V7" stroke="#8f77c4" stroke-width="1" stroke-dasharray="2 2"/></g>`;
+
+// One shop item on its own, as a cut-out with tabs.
+const PIECES = {
+  "Cupcake":      { box: "116 154 60 62",  tabs: [[137, 199, -1], [155, 199, 1]] },
+  "Cat ears":     { box: "48 4 104 64",    tabs: [[69, 46, -1], [131, 46, 1]] },
+  "Flower crown": { box: "48 18 104 52",   tabs: [[70, 52, -1], [130, 52, 1]] },
+  "Tiara":        { box: "58 10 84 50",    tabs: [[78, 40, -1], [122, 40, 1]] },
+  "Puppy":        { box: "112 164 72 64",  tabs: [[141, 210, -1], [162, 210, 1]] },
+  "Fairy wings":  { box: "6 68 188 142",   tabs: [[30, 106, -1], [170, 106, 1]] },
+};
+function itemPiece(item, color) {
+  const piece = PIECES[item], u = ++dollUid;
+  const ln = `stroke="#3b1d5c" stroke-width="2" stroke-linejoin="round"`;
+  const art = drawWings(item) || (HATS.includes(item) ? drawHat(item) : drawHeld(item, color, ln));
+  if (!piece) return `<svg viewBox="0 0 200 320">${art}</svg>`;
+  return inkOutlines(`<svg viewBox="${piece.box}" role="img" aria-label="${esc(item)}"><defs>${cutFilter("cut" + u)}</defs>
+    <g filter="url(#cut${u})">${piece.tabs.map(paperTab).join("")}${art}</g></svg>`);
+}
 
 // ----- colour helpers for the color wheel -----
 function hexToHsv(hex) {
@@ -560,6 +622,16 @@ function drawHeld(name, c, ln) {
     case "Umbrella":
       return `<path d="M147 184 L160 124" ${ink} stroke-width="3.5" stroke-linecap="round"/>
               <path d="M134 124 Q160 88 186 124 Q173 117 160 124 Q147 117 134 124Z" fill="${c}" ${ln}/>`;
+    case "Cupcake":
+      return `<path d="M135 188 L157 188 L153 205 L139 205Z" fill="#7ad0ff" ${ln}/>
+              <path d="M133 189 Q131 176 141 177 Q146 164 151 177 Q161 176 159 189Z" fill="${c}" ${ln}/>
+              <circle cx="146" cy="168" r="3.5" fill="#e0243f" ${ink} stroke-width="1.5"/>`;
+    case "Puppy":
+      return `<ellipse cx="152" cy="205" rx="14" ry="13" fill="#d9a066" ${ln}/>
+              <circle cx="150" cy="186" r="12" fill="#d9a066" ${ln}/>
+              <ellipse cx="139" cy="187" rx="5" ry="10" transform="rotate(20 139 187)" fill="#8a5a2b" ${ln}/><ellipse cx="161" cy="187" rx="5" ry="10" transform="rotate(-20 161 187)" fill="#8a5a2b" ${ln}/>
+              <circle cx="146" cy="184" r="1.8" fill="#24140c"/><circle cx="154" cy="184" r="1.8" fill="#24140c"/><ellipse cx="150" cy="190" rx="3" ry="2.2" fill="#24140c"/>
+              <path d="M148 194 Q150 199 152 194Z" fill="#ff6fa5"/>`;
     case "Ice cream":
       return `<path d="M138 178 L154 178 L146 206Z" fill="#e8b86a" ${ln} stroke-width="2.5"/>
               <circle cx="146" cy="166" r="11" fill="${c}" ${ln} stroke-width="2.5"/>
@@ -623,7 +695,7 @@ function inkOutlines(svg) {
 }
 
 // zoom = true shows just the face, so makeup is easy to see.
-function doll(o, zoom) {
+function doll(o, zoom, bare) {
   const u = ++dollUid;
   const skin = o.skin, top = o.top, bot = o.bottom, shoe = o.shoes, hair = o.hair;
   const lip = o.lips, shadow = o.eyes, blush = o.blush;
@@ -723,6 +795,7 @@ function doll(o, zoom) {
     : `<ellipse cx="${x}" cy="296" rx="18" ry="9" fill="${shoe}" ${ln}/>`;
   const leg = (cls, px, sx, fx) => shape === "Pants"
     ? `<g class="${cls}"><rect x="${px}" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/>${foot(fx)}</g>`
+    : bare ? `<g class="${cls}">${foot(fx)}</g>`
     : `<g class="${cls}"><path d="M${sx - 1} ${legY} h17 Q${sx + 17} ${legY + legH * .45} ${sx + 12.5} ${legY + legH} h-10 Q${sx - 2} ${legY + legH * .45} ${sx - 1} ${legY}Z" fill="${skin}" ${ln}/>${foot(fx)}</g>`;
   const legL = leg("legL", 70, 78, 85), legR = leg("legR", 101, 107, 115);
 
@@ -755,10 +828,6 @@ function doll(o, zoom) {
        <path d="M134 224 C106 206 116 184 134 196 C152 184 162 206 134 224Z" fill="${o.bagColor}" ${ln}/>`
     : "";
 
-  // little paper tabs that "fold over" at the sides to hold the clothes on
-  const [tabX, tabY] = { "Pants": [32, 196], "Skirt": [48, 232], "Dress": [53, 240], "Ruffle dress": [53, 232] }[shape];
-  const tabs = [-1, 1].map(d => `<g transform="translate(${100 + d * tabX} ${tabY}) scale(${d} 1)"><path d="M-6 -7 H9 Q13 -7 13 -3 V3 Q13 7 9 7 H-6Z" fill="#fff" stroke="#8f77c4" stroke-width="1.3"/><path d="M4 -7 V7" stroke="#8f77c4" stroke-width="1" stroke-dasharray="2 2"/></g>`).join("");
-
   // ---- face ----
   // Makeup is soft: each color fades out at the edges, and nothing goes past the face.
   const fade = (id, color, peak) =>
@@ -778,6 +847,18 @@ function doll(o, zoom) {
     ? `<path d="M92 81.5 Q100 91.5 108 81.5 Q100 86 92 81.5Z" fill="${lip}"/>`
     : `<path d="M91 81 Q100 94 109 81Z" fill="#c2485f" stroke="#3b2a4a" stroke-width="2" stroke-linejoin="round"/><path d="M93.5 82.2 L106.5 82.2 Q100 87 93.5 82.2Z" fill="#fff"/>`;
 
+  if (bare) {
+    const hem = { "Pants": [32, 200], "Skirt": [48, 232], "Dress": [53, 240], "Ruffle dress": [53, 232] }[shape];
+    const tabs = [[72, 122, -1], [128, 122, 1], [100 - hem[0], hem[1], -1], [100 + hem[0], hem[1], 1]];
+    return inkOutlines(`<svg viewBox="0 0 200 320" role="img" aria-label="Clothes"><defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cutFilter("cut" + u)}
+      <clipPath id="cb${u}"><path d="${garment}"/></clipPath>${armClip(0)}${armClip(1)}</defs>
+      <g filter="url(#cut${u})"><g transform="${bodyT}">${tabs.map(paperTab).join("")}
+        ${legL}${legR}${shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : ""}${skirt}
+        <path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckAbove}${bow}${coat}${sleeve(0)}${sleeve(1)}${holding()}${bag}
+        <g transform="${headT}">${drawHat(HATS[o.hat])}</g>
+      </g></g></svg>`);
+  }
+
   // ---- zoomed view: find where the face ended up after stretching ----
   let viewBox = "0 0 200 320";
   if (zoom) {
@@ -788,16 +869,12 @@ function doll(o, zoom) {
   }
 
   return inkOutlines(`<svg viewBox="${viewBox}" role="img" aria-label="${esc(BODIES[o.body])} doll with ${esc(HAIR_STYLES[o.hairStyle])} hair, ${esc(shape)}, ${esc(HATS[o.hat])} hat">
-    <defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cheekDef}${lidDef}<filter id="cut${u}" filterUnits="userSpaceOnUse" x="-30" y="-40" width="260" height="390" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/><feComponentTransfer result="edge"><feFuncA type="linear" slope="18" intercept="-1.2"/></feComponentTransfer>
-        <feFlood flood-color="#fff"/><feComposite in2="edge" operator="in" result="paper"/>
-        <feDropShadow in="paper" dx="2" dy="4" stdDeviation="2.5" flood-color="#3b1d5c" flood-opacity=".35" result="card"/>
-        <feMerge><feMergeNode in="card"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="hd${u}"><circle cx="100" cy="68" r="30"/></clipPath>
+    <defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cheekDef}${lidDef}${cutFilter("cut" + u)}<clipPath id="hd${u}"><circle cx="100" cy="68" r="30"/></clipPath>
       <clipPath id="cb${u}"><path d="${garment}"/></clipPath>${armClip(0)}${armClip(1)}</defs>
     <path d="M${100 - 48 * B.sx} 316 L${100 - 34 * B.sx} 301 H${100 + 34 * B.sx} L${100 + 48 * B.sx} 316Z" fill="#d9b184" stroke="#9c764c" stroke-width="1.5" stroke-linejoin="round"/>
     <g class="fig"><g filter="url(#cut${u})"><g transform="${bodyT}">
     <g transform="${headT}">${drawHairBack(HAIR_STYLES[o.hairStyle], hair, ln)}</g>
-    ${tabs}
+    ${drawWings(WINGS[o.wings])}
     ${legL}${legR}${shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : ""}${skirt}
     ${arm(0)}${arm(1)}
     <path d="${torso}" fill="${skin}" ${ln}/>
@@ -855,7 +932,7 @@ function bindMenu(ask) {
 // ----- the closet: clothes designs saved on this device -----
 const CLOSET_KEY = "lily-dress-closet-v1";
 // These are the parts of an outfit that count as "clothes". Body, skin, hair and makeup are not saved.
-const CLOTHES = ["top", "pattern", "material", "sleeves", "neckline", "length", "bottom", "style", "shoes", "hat", "held", "heldColor", "shoeStyle", "jacket", "jacketColor", "bag", "bagColor"];
+const CLOTHES = ["top", "pattern", "material", "sleeves", "neckline", "length", "bottom", "style", "shoes", "hat", "held", "heldColor", "shoeStyle", "jacket", "jacketColor", "bag", "bagColor", "wings"];
 let closet = [];
 try { closet = JSON.parse(localStorage.getItem(CLOSET_KEY)); } catch (e) { closet = []; }
 if (!Array.isArray(closet)) closet = [];
@@ -866,7 +943,7 @@ function saveCloset() {
 
 // Make sure a saved design still fits the lists above (in case Lily changed them).
 function cleanClothes(o) {
-  const lists = { pattern: PATTERNS, material: MATERIALS, sleeves: TOP_STYLES, neckline: NECKLINES, length: LENGTHS, style: STYLES, hat: HATS, held: HELD, shoeStyle: SHOE_STYLES, jacket: JACKETS, bag: BAGS };
+  const lists = { pattern: PATTERNS, material: MATERIALS, sleeves: TOP_STYLES, neckline: NECKLINES, length: LENGTHS, style: STYLES, hat: HATS, held: HELD, shoeStyle: SHOE_STYLES, jacket: JACKETS, bag: BAGS, wings: WINGS };
   for (const k in lists) if (!(o[k] in lists[k])) o[k] = 0;
   for (const k of ["top", "bottom", "shoes", "heldColor", "jacketColor", "bagColor"]) if (typeof o[k] !== "string" || o[k][0] !== "#") o[k] = COLORS[0].color;
   return o;
@@ -910,6 +987,60 @@ function prizeLine(total) {
     (next ? `${next.points - total} more points for ${next.name}` : "Every prize won!");
 }
 
+const OWNED_KEY = "lily-dress-owned-v1";
+let ownedMem = {};
+try { ownedMem = JSON.parse(localStorage.getItem(OWNED_KEY)) || {}; } catch (e) { ownedMem = {}; }
+const forSale = item => SHOP.some(x => x.name === item);
+const owns = (name, item) => !forSale(item) || (ownedMem[pkey(name)] || []).includes(item);
+function buy(name, item) {
+  if (owns(name, item.name) || getPoints(name) < item.points) return false;
+  addPoints(name, -item.points);
+  ownedMem[pkey(name)] = [...(ownedMem[pkey(name)] || []), item.name];
+  try { localStorage.setItem(OWNED_KEY, JSON.stringify(ownedMem)); } catch (e) { /* saving is optional */ }
+  return true;
+}
+function resetScores() {
+  pointsMem = {};
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* saving is optional */ }
+}
+// Which list and outfit slot a shop item belongs to.
+const slotOf = item => [["hat", HATS], ["held", HELD], ["wings", WINGS]].find(([, list]) => list.includes(item));
+// Take off anything this player hasn't bought (say, from a design someone else saved).
+function onlyOwned(o, name) {
+  for (const [k, list] of [["hat", HATS], ["held", HELD], ["wings", WINGS]]) if (!owns(name, list[o[k]])) o[k] = 0;
+  return o;
+}
+
+function shopScreen(who) {
+  enterScreen("shop");
+  const name = G.names[who], total = getPoints(name);
+  app.innerHTML = `
+    <div class="top">${MENU_BUTTON}<div class="theme"><small>${esc(name)}'s points</small>★ ${total}</div></div>
+    <div class="shopwho">Shopping: ${G.names.map((n, i) => `<button class="pill" data-w="${i}" aria-pressed="${i === who}">${esc(n)}</button>`).join("")}</div>
+    <div class="shelf">${SHOP.filter(x => slotOf(x.name)).map(x => {
+      const mine = owns(name, x.name), short = x.points - total;
+      return `<div class="good card">${itemPiece(x.name, "#ff7ab8")}
+        <b>${esc(x.name)}</b>
+        <button class="btn small sun" data-item="${esc(x.name)}" ${mine || short > 0 ? "disabled" : ""}>${mine ? "Yours!" : short > 0 ? `★ ${x.points}` : `Buy ★ ${x.points}`}</button>
+        <small>${mine ? "Find it in the dress-up menus" : short > 0 ? `${short} more to go` : "&nbsp;"}</small></div>`;
+    }).join("")}</div>`;
+  bindMenu(false);
+  app.querySelectorAll(".shopwho .pill").forEach(b => b.addEventListener("click", () => shopScreen(Number(b.dataset.w))));
+  app.querySelectorAll(".good button").forEach(b => {
+    let armed = null;
+    b.addEventListener("click", () => {
+      const item = SHOP.find(x => x.name === b.dataset.item);
+      if (!armed) {
+        const label = b.textContent; b.textContent = "Sure?";
+        armed = setTimeout(() => { armed = null; b.textContent = label; }, 2500);
+        return;
+      }
+      clearTimeout(armed);
+      if (buy(name, item)) { shopScreen(who); flash(`${item.name} is yours!`); }
+    });
+  });
+}
+
 const timeLabel = s => s === 0 ? "No timer" : s < 120 ? `${s}s` : `${s / 60} min`;
 const clock = sec => sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : String(sec);
 
@@ -925,6 +1056,7 @@ function startScreen() {
         <div class="pts" id="pts0"></div>
         <label for="n1">Player 2<input type="text" id="n1" maxlength="14" value="${esc(G.names[1])}"></label>
         <div class="pts" id="pts1"></div>
+        <button class="resetpts" id="resetpts">Reset scores</button>
       </div>
       <div class="card" style="width:100%">
         <div class="tlabel">Dress-up time</div>
@@ -935,6 +1067,7 @@ function startScreen() {
         <button class="btn" id="play">Play!</button>
         <button class="btn mint" id="studio">Design Studio</button>
         <button class="btn sun" id="lab">Spell Lab</button>
+        <button class="btn" id="shop">Shop</button>
       </div>
     </div>`;
   const n0 = document.getElementById("n0"), n1 = document.getElementById("n1");
@@ -948,6 +1081,21 @@ function startScreen() {
   n0.addEventListener("input", () => { G.names[0] = n0.value; showPts(); });
   n1.addEventListener("input", () => { G.names[1] = n1.value; showPts(); });
   showPts();
+  const rs = document.getElementById("resetpts");
+  let rsArmed = null;
+  rs.addEventListener("click", () => {
+    if (!rsArmed) {
+      rs.textContent = "Erase ALL points? Tap again";
+      rsArmed = setTimeout(() => { rsArmed = null; rs.textContent = "Reset scores"; }, 3000);
+      return;
+    }
+    clearTimeout(rsArmed); rsArmed = null;
+    resetScores(); showPts(); rs.textContent = "Reset scores"; flash("Scores are back to zero");
+  });
+  document.getElementById("shop").addEventListener("click", () => {
+    G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
+    shopScreen(0);
+  });
   const tc = document.getElementById("tc");
   tc.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     G.time = Number(b.dataset.s);
@@ -1018,12 +1166,15 @@ function dressScreen(p, studio) {
     { group: "Extras", key: "heldColor", label: "Color", kind: "color", swatches: COLORS },
     { group: "Extras", key: "bag", label: "Bag", kind: "list", list: BAGS },
     { group: "Extras", key: "bagColor", label: "Bag color", kind: "color", swatches: COLORS },
+    { group: "Extras", key: "wings", label: "Wings", kind: "list", list: WINGS },
     { group: "Closet", key: "_closet", label: "My clothes", kind: "closet" },
   ];
   // The studio is for clothes, so hair and makeup are left out there.
   const cats = studio ? allCats.filter(c => c.group !== "Hair" && c.group !== "Makeup") : allCats;
   const groups = [...new Set(cats.map(c => c.group))];
   let tab = 0, left = G.time;
+  const me = G.names[studio ? 0 : p];
+  onlyOwned(o, me);
 
   app.innerHTML = `
     <div class="top">
@@ -1070,8 +1221,9 @@ function dressScreen(p, studio) {
     if (c.kind === "color") return drawPicker(c);
     if (c.kind === "closet") return drawCloset();
     optsEl.innerHTML = c.list.map((name, i) =>
-      `<button class="pill" aria-pressed="${o[c.key] === i}" data-i="${i}">${esc(name)}</button>`).join("");
+      `<button class="pill" aria-pressed="${o[c.key] === i}" data-i="${i}">${owns(me, name) ? "" : "🔒 "}${esc(name)}</button>`).join("");
     optsEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      if (!owns(me, c.list[Number(b.dataset.i)])) return flash("Get it in the Shop!");
       if (c.key === "body") changeBody(o, Number(b.dataset.i));
       else o[c.key] = Number(b.dataset.i);
       drawDoll();
@@ -1155,16 +1307,16 @@ function dressScreen(p, studio) {
         return;
       }
       cards.innerHTML = [...closet].reverse().map(d => {
-        const look = cleanClothes({ ...o, shoeStyle: 0, jacket: 0, bag: 0, ...d.clothes });
+        const look = cleanClothes({ ...o, shoeStyle: 0, jacket: 0, bag: 0, wings: 0, ...d.clothes });
         return `<div class="ccard">
-          <button class="cwear" data-id="${d.id}" aria-label="Wear ${esc(d.name)}">${doll(look)}<span>${esc(d.name)}</span></button>
+          <button class="cwear" data-id="${d.id}" aria-label="Wear ${esc(d.name)}">${doll(look, false, true)}<span>${esc(d.name)}</span></button>
           <button class="cdel" data-id="${d.id}" aria-label="Delete ${esc(d.name)}">×</button>
         </div>`;
       }).join("");
       cards.querySelectorAll(".cwear").forEach(b => b.addEventListener("click", () => {
         const d = closet.find(x => x.id === b.dataset.id);
         if (!d) return;
-        Object.assign(o, cleanClothes({ ...o, shoeStyle: 0, jacket: 0, bag: 0, ...d.clothes }));
+        Object.assign(o, onlyOwned(cleanClothes({ ...o, shoeStyle: 0, jacket: 0, bag: 0, wings: 0, ...d.clothes }), me));
         drawDoll();
         const nm = document.getElementById(studio ? "dname" : "cname");
         if (nm) nm.value = d.name;
