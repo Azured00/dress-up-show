@@ -782,7 +782,26 @@ function doll(o, zoom) {
 
 function stopTimer() { if (ticker) { clearInterval(ticker); ticker = null; } }
 // Every screen starts here: stop the clock and clear the layout class (the dress-up screen sets its own).
-function enterScreen(cls) { stopTimer(); app.className = cls || ""; }
+function enterScreen(cls) {
+  stopTimer(); app.className = cls || "";
+  // Add one step to the browser's history, so its Back button returns to the main menu.
+  if (cls !== "start" && !history.state?.away) history.pushState({ away: true }, "");
+}
+function goHome() { if (history.state?.away) history.back(); else startScreen(); }
+window.addEventListener("popstate", () => { history.replaceState(null, ""); startScreen(); });
+window.addEventListener("keydown", e => { if (e.key === "Escape" && app.className !== "start") goHome(); });
+
+// The Menu button. In the middle of a round it asks for a second tap first.
+const MENU_BUTTON = `<button class="plus" id="menu">‹ Menu</button>`;
+function bindMenu(ask) {
+  const b = document.getElementById("menu");
+  let armed = null;
+  b.addEventListener("click", () => {
+    if (!ask || armed) { clearTimeout(armed); goHome(); return; }
+    b.textContent = "Quit round?";
+    armed = setTimeout(() => { armed = null; b.textContent = "‹ Menu"; }, 2500);
+  });
+}
 
 // ----- the closet: clothes designs saved on this device -----
 const CLOSET_KEY = "lily-dress-closet-v1";
@@ -846,7 +865,7 @@ const timeLabel = s => s === 0 ? "No timer" : s < 120 ? `${s}s` : `${s / 60} min
 const clock = sec => sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : String(sec);
 
 function startScreen() {
-  enterScreen();
+  enterScreen("start");
   app.innerHTML = `
     <div class="center">
       <img class="star-pic" src="lily.png" alt="Lily waving" width="362" height="900">
@@ -906,6 +925,7 @@ function startScreen() {
 function passScreen(next) {
   enterScreen();
   app.innerHTML = `
+    <div class="top">${MENU_BUTTON}</div>
     <div class="center">
       <h2>Pass the screen to</h2>
       <h1 style="color:var(--pink)">${esc(G.names[next])}</h1>
@@ -913,6 +933,7 @@ function passScreen(next) {
       <button class="btn sun" id="ready">I'm ready</button>
     </div>`;
   document.getElementById("ready").addEventListener("click", () => dressScreen(next));
+  bindMenu(true);
 }
 
 // studio = true is the Design Studio: one doll, no timer, save clothes to the closet.
@@ -958,9 +979,10 @@ function dressScreen(p, studio) {
   app.innerHTML = `
     <div class="top">
       ${studio
-        ? `<button class="plus" id="back" aria-label="Back to the start">‹ Back</button>
+        ? `${MENU_BUTTON}
            <div class="theme"><small>Design Studio</small>Make clothes to keep</div>`
-        : `<div class="theme"><small>${esc(G.names[p])}'s theme</small>${esc(G.theme)}</div>
+        : `${MENU_BUTTON}
+           <div class="theme"><small>${esc(G.names[p])}'s theme</small>${esc(G.theme)}</div>
            <div class="timer" id="timer">${timed ? clock(left) : "∞"}</div>
            ${timed ? `<button class="plus" id="plus" aria-label="Add 30 seconds">+30s</button>` : ""}`}
     </div>
@@ -1127,6 +1149,7 @@ function dressScreen(p, studio) {
   }
 
   drawDoll(); drawTabs(); drawOpts();
+  bindMenu(!studio);
   let walkTimer = null;
   dollbox.addEventListener("click", () => {
     dollbox.classList.add("walking");
@@ -1134,7 +1157,6 @@ function dressScreen(p, studio) {
     walkTimer = setTimeout(() => dollbox.classList.remove("walking"), 3500);
   });
   if (studio) {
-    document.getElementById("back").addEventListener("click", startScreen);
     document.getElementById("dsave").addEventListener("click", () => {
       const nm = document.getElementById("dname");
       flash(`Saved ${saveDesign(nm.value, o)}`);
@@ -1165,6 +1187,7 @@ function runwayScreen(i) {
   let picked = 0;
   app.innerHTML = `
     <div class="top">
+      ${MENU_BUTTON}
       <div class="theme"><small>Theme</small>${esc(G.theme)}</div>
     </div>
     <div class="stage walking"${BACKDROPS[G.theme] ? ` style="background:url(${BACKDROPS[G.theme]}) center bottom / cover"` : ""}>${doll(G.outfits[i])}${/^lily$/i.test(G.names[i].trim()) ? `<img class="buddy" src="lily-twirl.png" alt="">` : ""}</div>
@@ -1176,6 +1199,7 @@ function runwayScreen(i) {
     <button class="btn" id="next" disabled>${i === 0 ? "Next outfit" : "See who won"}</button>`;
   const stars = [...document.querySelectorAll(".star")];
   const next = document.getElementById("next");
+  bindMenu(true);
   stars.forEach(s => s.addEventListener("click", () => {
     picked = Number(s.dataset.n);
     stars.forEach((x, k) => x.classList.toggle("on", k < picked));
@@ -1218,9 +1242,10 @@ function resultsScreen() {
     ${earned.some((e, i) => /^lily$/i.test(G.names[i].trim()) && (e.won || a === b)) ? `<img class="star-pic" src="lily-cheer.png" alt="Lily cheering">` : ""}
     <div class="row2">${card(0)}${card(1)}</div>
     <p style="margin:0;text-align:center;font-size:18px">Theme was ${esc(G.theme)}</p>
-    <div class="btnrow"><button class="btn" id="again">Play again</button><button class="btn sun" id="lab2">Spell Lab</button></div>`;
+    <div class="btnrow"><button class="btn" id="again">Play again</button><button class="btn mint" id="menu">Main menu</button><button class="btn sun" id="lab2">Spell Lab</button></div>`;
   document.getElementById("lab2").addEventListener("click", labScreen);
-  document.getElementById("again").addEventListener("click", startScreen);
+  document.getElementById("again").addEventListener("click", goHome);
+  bindMenu(false);
 }
 
 /* ---------- Spell Lab ---------- */
@@ -1401,7 +1426,7 @@ function labScreen() {
 
   app.innerHTML = `
     <div class="labtop">
-      <button class="plus" id="labback">Back</button>
+      ${MENU_BUTTON}
       <h2>Spell Lab</h2>
       <div class="labwho" id="labwho">Casting:
         ${G.names.map((n, i) => `<button class="pill" data-w="${i}" aria-pressed="${i === G.labWho}">${esc(n)}</button>`).join("")}</div>
@@ -1409,7 +1434,7 @@ function labScreen() {
     <div class="labmods" id="labmods">${modsHtml()}</div>
     <div class="labstage"><div id="labdoll" style="--walk:${walkSecs(G.labSpeed)}">${doll(o)}</div><img class="buddy" src="lily-think.png" alt=""></div>
     <div class="labcard card" id="labcard"></div>`;
-  document.getElementById("labback").addEventListener("click", startScreen);
+  bindMenu(false);
   document.querySelectorAll("#labwho .pill").forEach(b => b.addEventListener("click", () => {
     if (casting) return;
     G.labWho = Number(b.dataset.w);
@@ -1425,6 +1450,7 @@ function labScreen() {
 function boot(saved) {
   if (saved && Array.isArray(saved.names)) G.names = saved.names;
   if (saved && typeof saved.time === "number") G.time = saved.time;
+  history.replaceState(null, "");
   startScreen();
 }
 window.claude?.hot?.snapshot(() => ({ names: G.names, time: G.time }));
