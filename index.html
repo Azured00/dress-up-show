@@ -167,6 +167,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
   repeating-linear-gradient(90deg,#ff8cc4 0 28px,#ff6ab2 28px 56px)}
 .stage{overflow:hidden}
 .stage{align-items:flex-end}
+.stage{padding-bottom:13%}   /* she stops here, before the end of the runway */
 .stage>svg{height:100%;max-height:100%;transform-origin:50% 100%;animation:strut 7s linear infinite}
 @keyframes strut{
   0%{opacity:0;transform:translateY(-68%) scale(.25)}
@@ -178,13 +179,13 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
 .hint{position:absolute;left:10px;bottom:8px;background:var(--sun);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:800}
 /* walking: legs and arms swing, body bobs */
 .legL,.legR,.armL,.armR{transform-box:view-box}
-.legL{transform-origin:85px 186px}.legR{transform-origin:115px 186px}
-.armL{transform-origin:74px 114px}.armR{transform-origin:126px 114px}
-.walking .legL,.walking .armR{animation:swing var(--walk,.8s) ease-in-out infinite}
-.walking .legR,.walking .armL{animation:swing var(--walk,.8s) ease-in-out calc(var(--walk,.8s) / -2) infinite}
-.walking .armL,.walking .armR{animation-name:swingArm}
-@keyframes swing{0%,100%{transform:rotate(15deg)}50%{transform:rotate(-15deg)}}
-@keyframes swingArm{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
+.armL{transform-origin:78px 119px}.armR{transform-origin:122px 119px}
+.walking .legL{animation:step var(--walk,.8s) ease-in-out infinite}
+.walking .legR{animation:step var(--walk,.8s) ease-in-out calc(var(--walk,.8s) / -2) infinite}
+.walking .armL{animation:swingArm var(--walk,.8s) ease-in-out infinite}
+.walking .armR{animation:swingArm var(--walk,.8s) ease-in-out calc(var(--walk,.8s) / -2) infinite}
+@keyframes step{0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-7px)}}
+@keyframes swingArm{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-4deg)}}
 .walking .fig{animation:bob calc(var(--walk,.8s) / 2) ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .stars{display:flex;justify-content:center;gap:4px}
@@ -646,7 +647,7 @@ function doll(o, zoom) {
     "Tank": "M78 108 Q100 122 122 108", "Strapless": "M69 131 Q100 140 131 131",
     "Off-shoulder": "M62 121 Q100 134 138 121",
   };
-  const topEdge = edges[sleeves] || "M70 110 Q100 122 130 110";
+  const topEdge = edges[sleeves] || "M69 120 Q70 110 82 111 Q100 122 118 111 Q130 110 131 120";
   const ruffle = shape === "Ruffle dress";
   const jacket = JACKETS[o.jacket] === "Jacket", jc = o.jacketColor;
   const sleeveFill = jacket ? jc : top;
@@ -662,16 +663,22 @@ function doll(o, zoom) {
     return ` L${R} ${h} L${200 - R} ${h}Z`;
   }
   const garment = topEdge + sides(hem);
-  const torso = "M70 110 Q100 122 130 110" + sides(194);   // her own skin, under the shirt
+  const torso = "M69 120 Q70 110 82 111 Q100 122 118 111 Q130 110 131 120" + sides(194);   // her own skin, under the shirt
 
-  const sleeveShapes = {
-    "Tee": ["M72 112 L54 144 L70 152 L84 128Z", "M128 112 L146 144 L130 152 L116 128Z"],
-    "Long sleeve": ["M72 112 L48 172 L64 180 L84 136Z", "M128 112 L152 172 L136 180 L116 136Z"],
-    "Puff sleeves": ["M72 112 L58 140 L74 146 L84 126Z", "M128 112 L142 140 L126 146 L116 126Z"],
-    "Three-quarter": ["M72 112 L52 156 L67 164 L84 134Z", "M128 112 L148 156 L133 164 L116 134Z"],
-    "Bell sleeves": ["M72 112 L34 176 L70 186 L84 136Z", "M128 112 L166 176 L130 186 L116 136Z"],
-    "Off-shoulder": ["M63 120 L48 150 L66 158 L84 134Z", "M137 120 L152 150 L134 158 L116 134Z"],
-  }[sleeves];
+  // Arms run from the shoulder to the wrist. A sleeve covers part of that line.
+  const S = side => side ? [122, 119] : [78, 119], W = side => side ? [145, 176] : [55, 176];
+  const along = (side, t) => [0, 1].map(i => S(side)[i] + (W(side)[i] - S(side)[i]) * t);
+  // a smooth tube with round ends, w1 wide at the start and w2 wide at the end
+  function tube([x1, y1], w1, [x2, y2], w2) {
+    const len = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
+    const pt = (x, y, k) => `${(x + nx * k).toFixed(1)} ${(y + ny * k).toFixed(1)}`;
+    return `M${pt(x1, y1, w1 / 2)} L${pt(x2, y2, w2 / 2)} A${w2 / 2} ${w2 / 2} 0 0 0 ${pt(x2, y2, -w2 / 2)} L${pt(x1, y1, -w1 / 2)} A${w1 / 2} ${w1 / 2} 0 0 0 ${pt(x1, y1, w1 / 2)}Z`;
+  }
+  // how far down the arm each sleeve goes, and how wide it is at both ends
+  const cut = { "Tee": [.36, 19, 16], "Long sleeve": [.93, 19, 12], "Puff sleeves": [.3, 23, 19],
+    "Three-quarter": [.66, 19, 14], "Bell sleeves": [.9, 18, 27], "Off-shoulder": [.42, 19, 17] }[sleeves]
+    || (jacket ? [.36, 19, 16] : null);
+  const sleevePath = side => cut ? tube(along(side, sleeves === "Off-shoulder" ? .14 : 0), cut[1], along(side, cut[0]), cut[2]) : "";
   const puff = sleeves === "Puff sleeves";
   const ink = isLight(top) ? "#3b1d5c" : "#ffffff";
 
@@ -683,22 +690,26 @@ function doll(o, zoom) {
     return out;
   };
 
-  // One arm. Arms swing when she walks, and the right hand holds things.
+  // One arm with its hand. Drawn before the body, so the shoulder joint is hidden.
   function arm(side) {
-    const bare = !sleeveShapes;
-    const skinPath = bare
-      ? (side ? "M130 112 L152 172 L136 180 L122 136Z" : "M70 112 L48 172 L64 180 L78 136Z")
-      : (side ? "M128 112 L152 172 L136 180 L116 136Z" : "M72 112 L48 172 L64 180 L84 136Z");
-    const sl = bare ? "" : sleeveShapes[side];
-    const pf = puff ? `<circle cx="${side ? 132 : 68}" cy="122" r="14" fill="${sleeveFill}" ${ln}/>` : "";
+    const [wx, wy] = W(side), turn = side ? -20 : 20;
+    const thumb = side ? wx - 5 : wx + 5;
     return `<g class="${side ? "armR" : "armL"}">
-      <path d="${skinPath}" fill="${skin}" ${ln}/><ellipse cx="${side ? 140 : 60}" cy="178" rx="3.6" ry="5.5" transform="rotate(${side ? 30 : -30} ${side ? 140 : 60} 178)" fill="${skin}" ${ln}/><ellipse cx="${side ? 146 : 54}" cy="181" rx="7.5" ry="9" transform="rotate(${side ? -18 : 18} ${side ? 146 : 54} 181)" fill="${skin}" ${ln}/>
-      ${sl ? `<path d="${sl}" fill="${sleeveFill}" ${ln}/>` : ""}${pf}${sl && !jacket ? overlay("ca" + side) : ""}
-      ${side ? drawHeld(HELD[o.held], o.heldColor, ln) : ""}
+      <ellipse cx="${thumb}" cy="${wy + 3}" rx="3" ry="5" transform="rotate(${-turn * 1.5} ${thumb} ${wy + 3})" fill="${skin}" ${ln}/>
+      <path d="${tube(S(side), 15, W(side), 10)}" fill="${skin}" ${ln}/>
+      <ellipse cx="${wx + (side ? 1 : -1)}" cy="${wy + 6}" rx="6" ry="8" transform="rotate(${turn} ${wx} ${wy + 6})" fill="${skin}" ${ln}/>
     </g>`;
   }
-  const armClip = side => sleeveShapes
-    ? `<clipPath id="ca${side}${u}"><path d="${sleeveShapes[side]}"/>${puff ? `<circle cx="${side ? 132 : 68}" cy="122" r="14"/>` : ""}</clipPath>` : "";
+  const sleeve = side => {
+    if (!cut) return "";
+    const [px, py] = along(side, .14);
+    const shape = puff ? `<ellipse cx="${px}" cy="${py}" rx="13" ry="11" transform="rotate(${side ? 35 : -35} ${px} ${py})" fill="${sleeveFill}" ${ln}/>`
+      : `<path d="${sleevePath(side)}" fill="${sleeveFill}" ${ln}/>${jacket ? "" : overlay("ca" + side)}`;
+    return `<g class="${side ? "armR" : "armL"}">${shape}</g>`;
+  };
+  // what she holds goes in front of the body, and moves with the right arm
+  const holding = () => `<g class="armR">${drawHeld(HELD[o.held], o.heldColor, ln)}</g>`;
+  const armClip = side => cut ? `<clipPath id="ca${side}${u}"><path d="${sleevePath(side)}"/></clipPath>` : "";
 
   // ---- neckline ----
   let neckBelow = "", neckAbove = "";
@@ -783,19 +794,26 @@ function doll(o, zoom) {
     <ellipse cx="100" cy="306" rx="${52 * B.sx}" ry="6" fill="#3b1d5c" opacity=".16"/>
     <g class="fig"><g transform="${bodyT}">
     <g transform="${headT}">${drawHairBack(HAIR_STYLES[o.hairStyle], hair, ln)}</g>
-    ${legL}${legR}${skirt}
+    ${legL}${legR}${shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : ""}${skirt}
+    ${arm(0)}${arm(1)}
     <path d="${torso}" fill="${skin}" ${ln}/>
     <path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckBelow}
-    ${bow}${coat}${arm(0)}${arm(1)}
+    ${bow}${coat}${sleeve(0)}${sleeve(1)}${holding()}
     <g transform="${headT}">
-      <rect x="92" y="94" width="16" height="22" fill="${skin}" ${ln}/>${neckAbove}
+      <path d="M92 92 V110 Q100 117 108 110 V92Z" fill="${skin}" ${ln}/>${neckAbove}
       <circle cx="100" cy="68" r="31" fill="${skin}" ${ln}/>
-      ${HAIR_STYLES[o.hairStyle] === "Side bangs"
-        ? `<path d="M69 72 Q63 34 100 36 Q137 34 131 72 Q126 54 114 45 Q103 61 72 62Z" fill="${hair}"/><path d="M131 72 Q126 54 114 45 Q103 61 72 62" fill="none" stroke="${tint(hair, -.45)}" stroke-width="2" stroke-linecap="round"/>`
-        : `<path d="M69 64 Q100 18 131 64 Q114 46 100 52 Q86 46 69 64Z" fill="${hair}" ${ln}/>`}
+      ${(() => {
+        // the fringe: the top blends into the hair behind, only the bottom edge is outlined
+        const edge = HAIR_STYLES[o.hairStyle] === "Side bangs"
+          ? "M132 70 C128 54 122 48 113 44 C104 58 88 63 69 64"
+          : "M132 68 C122 50 110 46 100 50 C90 46 78 50 68 68";
+        const side = HAIR_STYLES[o.hairStyle] === "Side bangs";
+        return `<path d="${edge} C66 40 80 33 100 33 C120 33 134 40 132 ${side ? 70 : 68}Z" fill="${hair}"/>
+          <path d="${edge}" fill="none" stroke="${tint(hair, -.45)}" stroke-width="1.5" stroke-linecap="round"/>`;
+      })()}
       <path d="M80 50 Q94 39 112 43" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".35"/>
       ${["Long", "Side bangs"].includes(HAIR_STYLES[o.hairStyle])
-        ? `<path d="M70 58 Q58 100 62 142 Q68 132 71 122 Q69 134 73 140 Q79 108 72 70Z M130 58 Q142 100 138 142 Q132 132 129 122 Q131 134 127 140 Q121 108 128 70Z" fill="${hair}" ${ln}/>` : ""}
+        ? `<path d="M70 56 C60 86 60 118 68 140 C76 130 78 100 74 68Z M130 56 C140 86 140 118 132 140 C124 130 122 100 126 68Z" fill="${hair}" ${ln}/>` : ""}
       <g clip-path="url(#hd${u})">${cheeks}${lids}</g>
       ${eyes}${brows}${mouth}
       ${drawHat(HATS[o.hat])}
