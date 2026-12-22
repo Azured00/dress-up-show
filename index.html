@@ -241,6 +241,20 @@ const THEMES = [
   "Birthday Bash",
 ];
 
+// The picture behind the runway for each theme. A theme with no picture gets pink stripes.
+const BACKDROPS = {
+  "Beach Day": "backdrops/beach-day.jpg",
+  "Royal Ball": "backdrops/royal-ball.jpg",
+  "Pajama Party": "backdrops/pajama-party.jpg",
+  "Fairy Garden": "backdrops/fairy-garden.jpg",
+  "Spooky Night": "backdrops/spooky-night.jpg",
+  "Winter Wonderland": "backdrops/winter-wonderland.jpg",
+  "Rainbow Pop": "backdrops/rainbow-pop.jpg",
+  "Pizza Party": "backdrops/pizza-party.jpg",
+  "Space Explorer": "backdrops/space-explorer.jpg",
+  "Birthday Bash": "backdrops/birthday-bash.jpg",
+};
+
 // 2. How many seconds to dress up. Try 10 for a super fast round!
 const DRESS_TIME = 60;
 // The time choices on the first screen. 0 means "no timer".
@@ -564,6 +578,27 @@ const BODY_SHAPES = {
   Child: { sx: 0.74, sy: 0.74, hs: 1.32, waist: false },
 };
 
+// Mix a color toward white (amount above 0) or toward a deep plum (below 0).
+function tint(hex, amount) {
+  const to = amount > 0 ? [255, 255, 255] : [45, 15, 70], t = Math.abs(amount);
+  const n = parseInt(hex.slice(1), 16);
+  return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((c, i) => Math.round(c + (to[i] - c) * t).toString(16).padStart(2, "0")).join("");
+}
+
+// Give the flat drawing some depth: each outlined shape is shaded in its own color.
+function shade(svg, u) {
+  const made = {};
+  const out = svg.replace(/<(?:path|rect|circle|ellipse|polygon)\b[^>]*>/g, tag => {
+    const m = tag.match(/ fill="#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})"/);
+    if (!m || !tag.includes('stroke="#3b1d5c"')) return tag;
+    const hex = "#" + (m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1]).toLowerCase();
+    const id = "sh" + hex.slice(1) + "-" + u;
+    made[id] = `<radialGradient id="${id}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${tint(hex, .32)}"/><stop offset=".55" stop-color="${hex}"/><stop offset="1" stop-color="${tint(hex, -.2)}"/></radialGradient>`;
+    return tag.replace(m[0], ` fill="url(#${id})"`).replace('stroke="#3b1d5c"', `stroke="${tint(hex, -.45)}"`);
+  });
+  return out.replace("<defs>", "<defs>" + Object.values(made).join(""));
+}
+
 // zoom = true shows just the face, so makeup is easy to see.
 function doll(o, zoom) {
   const u = ++dollUid;
@@ -572,7 +607,7 @@ function doll(o, zoom) {
   const shape = STYLES[o.style], sleeves = TOP_STYLES[o.sleeves], pat = PATTERNS[o.pattern];
   const mat = MATERIALS[o.material], neck = NECKLINES[o.neckline], len = LENGTHS[o.length];
   const B = BODY_SHAPES[BODIES[o.body]] || BODY_SHAPES.Woman;
-  const ln = `stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"`;
+  const ln = `stroke="#3b1d5c" stroke-width="2" stroke-linejoin="round"`;
 
   // The body is stretched around the feet; the head is un-stretched around the neck.
   const bodyT = `translate(100 310) scale(${B.sx} ${B.sy}) translate(-100 -310)`;
@@ -630,7 +665,7 @@ function doll(o, zoom) {
     const sl = bare ? "" : sleeveShapes[side];
     const pf = puff ? `<circle cx="${side ? 132 : 68}" cy="122" r="14" fill="${sleeveFill}" ${ln}/>` : "";
     return `<g class="${side ? "armR" : "armL"}">
-      <path d="${skinPath}" fill="${skin}" ${ln}/><circle cx="${side ? 146 : 54}" cy="180" r="9" fill="${skin}" ${ln}/>
+      <path d="${skinPath}" fill="${skin}" ${ln}/><ellipse cx="${side ? 140 : 60}" cy="178" rx="3.6" ry="5.5" transform="rotate(${side ? 30 : -30} ${side ? 140 : 60} 178)" fill="${skin}" ${ln}/><ellipse cx="${side ? 146 : 54}" cy="181" rx="7.5" ry="9" transform="rotate(${side ? -18 : 18} ${side ? 146 : 54} 181)" fill="${skin}" ${ln}/>
       ${sl ? `<path d="${sl}" fill="${sleeveFill}" ${ln}/>` : ""}${pf}${sl && !jacket ? overlay("ca" + side) : ""}
       ${side ? drawHeld(HELD[o.held], o.heldColor, ln) : ""}
     </g>`;
@@ -655,7 +690,7 @@ function doll(o, zoom) {
     : `<ellipse cx="${x}" cy="296" rx="18" ry="9" fill="${shoe}" ${ln}/>`;
   const leg = (cls, px, sx, fx) => shape === "Pants"
     ? `<g class="${cls}"><rect x="${px}" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/>${foot(fx)}</g>`
-    : `<g class="${cls}"><rect x="${sx}" y="${legY}" width="15" height="${legH}" fill="${skin}" ${ln}/>${foot(fx)}</g>`;
+    : `<g class="${cls}"><path d="M${sx - 1} ${legY} h17 Q${sx + 17} ${legY + legH * .45} ${sx + 12.5} ${legY + legH} h-10 Q${sx - 2} ${legY + legH * .45} ${sx - 1} ${legY}Z" fill="${skin}" ${ln}/>${foot(fx)}</g>`;
   const legL = leg("legL", 70, 78, 85), legR = leg("legR", 101, 107, 115);
 
   // Ruffle dress: three layers with lace. The bottom layer is a cousin of the middle color.
@@ -695,11 +730,12 @@ function doll(o, zoom) {
   const lidDef = shadow ? fade("ls", shadow, 0.9) : "";
   const cheeks = `<ellipse cx="82" cy="80" rx="${blush ? 9 : 7}" ry="${blush ? 6.5 : 5}" fill="url(#bl${u})"/><ellipse cx="118" cy="80" rx="${blush ? 9 : 7}" ry="${blush ? 6.5 : 5}" fill="url(#bl${u})"/>`;
   const lids = shadow
-    ? `<ellipse cx="88" cy="66.5" rx="9" ry="5" fill="url(#ls${u})"/><ellipse cx="112" cy="66.5" rx="9" ry="5" fill="url(#ls${u})"/>` : "";
-  const iris = x => `<ellipse cx="${x}" cy="72" rx="4.6" ry="5.4" fill="#3b2a4a"/><ellipse cx="${x}" cy="73" rx="3.2" ry="3.8" fill="#6b3a1f"/><circle cx="${x}" cy="72.5" r="2" fill="#24140c"/>`;
+    ? `<ellipse cx="88" cy="64.5" rx="9.5" ry="5.5" fill="url(#ls${u})"/><ellipse cx="112" cy="64.5" rx="9.5" ry="5.5" fill="url(#ls${u})"/>` : "";
+  const iris = x => `<ellipse cx="${x}" cy="72" rx="6" ry="6.8" fill="#fff"/><ellipse cx="${x}" cy="72.6" rx="5" ry="6" fill="#4a2616"/><ellipse cx="${x}" cy="74.4" rx="3.6" ry="3.6" fill="#8a4f28"/><circle cx="${x}" cy="72.4" r="2.6" fill="#1c0e08"/>
+    <circle cx="${x + 2}" cy="69.6" r="2.1" fill="#fff"/><circle cx="${x - 2}" cy="75" r="1" fill="#fff"/>`;
   const eyes = `${iris(88)}${iris(112)}
-    <circle cx="89.4" cy="70.2" r="1.5" fill="#fff"/><circle cx="113.4" cy="70.2" r="1.5" fill="#fff"/>
-    <path d="M84.5 68.5 L81.5 65.5 M115.5 68.5 L118.5 65.5" stroke="#3b2a4a" stroke-width="2" stroke-linecap="round"/>`;
+    <path d="M81.5 69 Q87 62.5 94 68 M106 68 Q113 62.5 118.5 69 M82.5 68 L79.5 65.5 M117.5 68 L120.5 65.5" fill="none" stroke="#2c1810" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M98.5 79 Q100 80.6 101.8 79" fill="none" stroke="${tint(skin, -.3)}" stroke-width="1.6" stroke-linecap="round"/>`;
   const brows = `<path d="M82 61 Q88 57.5 94 60.5 M106 60.5 Q112 57.5 118 61" fill="none" stroke="#5a3a2a" stroke-width="2.2" stroke-linecap="round"/>`;
   const mouth = lip
     ? `<path d="M92 81.5 Q100 91.5 108 81.5 Q100 86 92 81.5Z" fill="${lip}"/>`
@@ -714,9 +750,10 @@ function doll(o, zoom) {
     viewBox = `${100 - 58 * fs} ${yFace - 68 * fs} ${116 * fs} ${124 * fs}`;
   }
 
-  return `<svg viewBox="${viewBox}" role="img" aria-label="${esc(BODIES[o.body])} doll with ${esc(HAIR_STYLES[o.hairStyle])} hair, ${esc(shape)}, ${esc(HATS[o.hat])} hat">
+  return shade(`<svg viewBox="${viewBox}" role="img" aria-label="${esc(BODIES[o.body])} doll with ${esc(HAIR_STYLES[o.hairStyle])} hair, ${esc(shape)}, ${esc(HATS[o.hat])} hat">
     <defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cheekDef}${lidDef}<clipPath id="hd${u}"><circle cx="100" cy="68" r="30"/></clipPath>
       <clipPath id="cb${u}"><path d="${garment}"/></clipPath>${armClip(0)}${armClip(1)}</defs>
+    <ellipse cx="100" cy="306" rx="${52 * B.sx}" ry="6" fill="#3b1d5c" opacity=".16"/>
     <g class="fig"><g transform="${bodyT}">
     <g transform="${headT}">${drawHairBack(HAIR_STYLES[o.hairStyle], hair, ln)}</g>
     ${legL}${legR}${skirt}
@@ -727,15 +764,18 @@ function doll(o, zoom) {
       <rect x="92" y="94" width="16" height="22" fill="${skin}" ${ln}/>${neckAbove}
       <circle cx="100" cy="68" r="31" fill="${skin}" ${ln}/>
       ${HAIR_STYLES[o.hairStyle] === "Side bangs"
-        ? `<path d="M69 72 Q63 34 100 36 Q137 34 131 72 Q126 54 114 45 Q103 61 72 62Z" fill="${hair}"/><path d="M131 72 Q126 54 114 45 Q103 61 72 62" fill="none" ${ln}/>`
+        ? `<path d="M69 72 Q63 34 100 36 Q137 34 131 72 Q126 54 114 45 Q103 61 72 62Z" fill="${hair}"/><path d="M131 72 Q126 54 114 45 Q103 61 72 62" fill="none" stroke="${tint(hair, -.45)}" stroke-width="2" stroke-linecap="round"/>`
         : `<path d="M69 64 Q100 18 131 64 Q114 46 100 52 Q86 46 69 64Z" fill="${hair}" ${ln}/>`}
+      <path d="M80 50 Q94 39 112 43" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".35"/>
+      ${["Long", "Side bangs"].includes(HAIR_STYLES[o.hairStyle])
+        ? `<path d="M70 58 Q58 100 62 142 Q68 132 71 122 Q69 134 73 140 Q79 108 72 70Z M130 58 Q142 100 138 142 Q132 132 129 122 Q131 134 127 140 Q121 108 128 70Z" fill="${hair}" ${ln}/>` : ""}
       <g clip-path="url(#hd${u})">${cheeks}${lids}</g>
       ${eyes}${brows}${mouth}
       ${drawHat(HATS[o.hat])}
     </g>
     ${bag}
     </g></g>
-  </svg>`;
+  </svg>`, u);
 }
 
 /* ---------- Screens ---------- */
@@ -1127,7 +1167,7 @@ function runwayScreen(i) {
     <div class="top">
       <div class="theme"><small>Theme</small>${esc(G.theme)}</div>
     </div>
-    <div class="stage walking">${doll(G.outfits[i])}${/^lily$/i.test(G.names[i].trim()) ? `<img class="buddy" src="lily-twirl.png" alt="">` : ""}</div>
+    <div class="stage walking"${BACKDROPS[G.theme] ? ` style="background:url(${BACKDROPS[G.theme]}) center bottom / cover"` : ""}>${doll(G.outfits[i])}${/^lily$/i.test(G.names[i].trim()) ? `<img class="buddy" src="lily-twirl.png" alt="">` : ""}</div>
     <h2 style="text-align:center">${esc(G.names[i])} on the runway!</h2>
     <p style="margin:0;text-align:center;font-size:18px">${esc(G.names[rater])}, how many stars?</p>
     <div class="stars" id="stars">
