@@ -50,7 +50,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
 .names{display:flex;flex-direction:column;gap:10px;width:100%}
 .star-pic{display:block;flex:none;width:auto;height:min(24vh,340px);margin:0 auto}
 /* wide screens: she stands beside the menu so the buttons stay in view */
-@media (min-width:1000px) and (orientation:landscape){.star-pic{position:fixed;left:max(12px,calc(50% - 570px));top:50%;transform:translateY(-50%);height:min(70vh,40vw,700px)}}
+@media (min-width:1000px) and (orientation:landscape){.star-pic{position:fixed;top:50%;transform:translateY(-50%);height:min(70vh,700px);right:calc(50% + 334px);width:min(calc(50vw - 344px),330px);object-fit:contain}}
 /* a small picture of her in the corner of the runway and the Spell Lab */
 .stage,.labstage{position:relative}
 .buddy{position:absolute;left:4px;bottom:4px;height:46%;max-height:300px;width:auto;pointer-events:none}
@@ -177,17 +177,16 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
 }
 .reset{position:absolute;right:10px;bottom:8px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:4px 12px;font-size:14px;font-weight:800;min-height:44px;cursor:pointer}
 .hint{position:absolute;left:10px;bottom:8px;background:var(--sun);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:800}
-/* walking: legs and arms swing, body bobs */
-.legL,.legR,.armL,.armR{transform-box:view-box}
-.armL{transform-origin:78px 119px}.armR{transform-origin:122px 119px}
-.walking .legL{animation:step var(--walk,.8s) ease-in-out infinite}
-.walking .legR{animation:step var(--walk,.8s) ease-in-out calc(var(--walk,.8s) / -2) infinite}
-.walking .armL{animation:swingArm var(--walk,.8s) ease-in-out infinite}
-.walking .armR{animation:swingArm var(--walk,.8s) ease-in-out calc(var(--walk,.8s) / -2) infinite}
-@keyframes step{0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-7px)}}
-@keyframes swingArm{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-4deg)}}
-.walking .fig{animation:bob calc(var(--walk,.8s) / 2) ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+/* a paper doll walks in one piece: rock left, hop, rock right */
+.fig{transform-box:view-box;transform-origin:100px 306px}
+.walking .fig{animation:hop var(--walk,.8s) ease-in-out infinite}
+@keyframes hop{0%,50%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-9px) rotate(-4deg)}75%{transform:translateY(-9px) rotate(4deg)}}
+/* her photos-style pictures get the same white sticker edge */
+.buddy,.star-pic{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(1px 4px 3px rgba(59,29,92,.35))}
+/* dressing table: dotted craft paper with strips of tape */
+.dollbox{background:radial-gradient(#d6c4f2 1.6px,transparent 2px) 0 0/18px 18px,#fffdf6}
+.dollbox::before,.dollbox::after{content:"";position:absolute;top:-6px;width:74px;height:22px;background:rgba(255,207,63,.75);transform:rotate(-24deg);left:-16px;pointer-events:none}
+.dollbox::after{left:auto;right:-16px;transform:rotate(24deg)}
 .stars{display:flex;justify-content:center;gap:4px}
 .star{background:none;border:0;font-size:56px;line-height:1;padding:0 2px;color:#cbb6e8;cursor:pointer;min-width:56px;min-height:56px}
 .star.on{color:var(--sun);-webkit-text-stroke:2px var(--ink)}
@@ -613,18 +612,14 @@ function tint(hex, amount) {
   return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((c, i) => Math.round(c + (to[i] - c) * t).toString(16).padStart(2, "0")).join("");
 }
 
-// Give the flat drawing some depth: each outlined shape is shaded in its own color.
-function shade(svg, u) {
-  const made = {};
-  const out = svg.replace(/<(?:path|rect|circle|ellipse|polygon)\b[^>]*>/g, tag => {
+// Printed-paper look: flat color, outlined in a darker shade of the same color.
+function inkOutlines(svg) {
+  return svg.replace(/<(?:path|rect|circle|ellipse|polygon)\b[^>]*>/g, tag => {
     const m = tag.match(/ fill="#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})"/);
     if (!m || !tag.includes('stroke="#3b1d5c"')) return tag;
     const hex = "#" + (m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1]).toLowerCase();
-    const id = "sh" + hex.slice(1) + "-" + u;
-    made[id] = `<radialGradient id="${id}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${tint(hex, .32)}"/><stop offset=".55" stop-color="${hex}"/><stop offset="1" stop-color="${tint(hex, -.2)}"/></radialGradient>`;
-    return tag.replace(m[0], ` fill="url(#${id})"`).replace('stroke="#3b1d5c"', `stroke="${tint(hex, -.45)}"`);
+    return tag.replace('stroke="#3b1d5c"', `stroke="${tint(hex, -.45)}"`);
   });
-  return out.replace("<defs>", "<defs>" + Object.values(made).join(""));
 }
 
 // zoom = true shows just the face, so makeup is easy to see.
@@ -760,6 +755,10 @@ function doll(o, zoom) {
        <path d="M134 224 C106 206 116 184 134 196 C152 184 162 206 134 224Z" fill="${o.bagColor}" ${ln}/>`
     : "";
 
+  // little paper tabs that "fold over" at the sides to hold the clothes on
+  const [tabX, tabY] = { "Pants": [32, 196], "Skirt": [48, 232], "Dress": [53, 240], "Ruffle dress": [53, 232] }[shape];
+  const tabs = [-1, 1].map(d => `<g transform="translate(${100 + d * tabX} ${tabY}) scale(${d} 1)"><path d="M-6 -7 H9 Q13 -7 13 -3 V3 Q13 7 9 7 H-6Z" fill="#fff" stroke="#8f77c4" stroke-width="1.3"/><path d="M4 -7 V7" stroke="#8f77c4" stroke-width="1" stroke-dasharray="2 2"/></g>`).join("");
+
   // ---- face ----
   // Makeup is soft: each color fades out at the edges, and nothing goes past the face.
   const fade = (id, color, peak) =>
@@ -788,12 +787,17 @@ function doll(o, zoom) {
     viewBox = `${100 - 58 * fs} ${yFace - 68 * fs} ${116 * fs} ${124 * fs}`;
   }
 
-  return shade(`<svg viewBox="${viewBox}" role="img" aria-label="${esc(BODIES[o.body])} doll with ${esc(HAIR_STYLES[o.hairStyle])} hair, ${esc(shape)}, ${esc(HATS[o.hat])} hat">
-    <defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cheekDef}${lidDef}<clipPath id="hd${u}"><circle cx="100" cy="68" r="30"/></clipPath>
+  return inkOutlines(`<svg viewBox="${viewBox}" role="img" aria-label="${esc(BODIES[o.body])} doll with ${esc(HAIR_STYLES[o.hairStyle])} hair, ${esc(shape)}, ${esc(HATS[o.hat])} hat">
+    <defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cheekDef}${lidDef}<filter id="cut${u}" filterUnits="userSpaceOnUse" x="-30" y="-40" width="260" height="390" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/><feComponentTransfer result="edge"><feFuncA type="linear" slope="18" intercept="-1.2"/></feComponentTransfer>
+        <feFlood flood-color="#fff"/><feComposite in2="edge" operator="in" result="paper"/>
+        <feDropShadow in="paper" dx="2" dy="4" stdDeviation="2.5" flood-color="#3b1d5c" flood-opacity=".35" result="card"/>
+        <feMerge><feMergeNode in="card"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="hd${u}"><circle cx="100" cy="68" r="30"/></clipPath>
       <clipPath id="cb${u}"><path d="${garment}"/></clipPath>${armClip(0)}${armClip(1)}</defs>
-    <ellipse cx="100" cy="306" rx="${52 * B.sx}" ry="6" fill="#3b1d5c" opacity=".16"/>
-    <g class="fig"><g transform="${bodyT}">
+    <path d="M${100 - 48 * B.sx} 316 L${100 - 34 * B.sx} 301 H${100 + 34 * B.sx} L${100 + 48 * B.sx} 316Z" fill="#d9b184" stroke="#9c764c" stroke-width="1.5" stroke-linejoin="round"/>
+    <g class="fig"><g filter="url(#cut${u})"><g transform="${bodyT}">
     <g transform="${headT}">${drawHairBack(HAIR_STYLES[o.hairStyle], hair, ln)}</g>
+    ${tabs}
     ${legL}${legR}${shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : ""}${skirt}
     ${arm(0)}${arm(1)}
     <path d="${torso}" fill="${skin}" ${ln}/>
@@ -819,8 +823,8 @@ function doll(o, zoom) {
       ${drawHat(HATS[o.hat])}
     </g>
     ${bag}
-    </g></g>
-  </svg>`, u);
+    </g></g></g>
+  </svg>`);
 }
 
 /* ---------- Screens ---------- */
