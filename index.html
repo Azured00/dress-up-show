@@ -184,6 +184,26 @@ input[type=text]{border:3px solid var(--edge);border-radius:14px;padding:10px 12
 }
 .reset{position:absolute;right:10px;bottom:8px;background:#fff;border:2px solid var(--edge);border-radius:12px;padding:4px 12px;font-size:14px;font-weight:800;min-height:44px;cursor:pointer}
 .hint{position:absolute;left:10px;bottom:8px;background:var(--sun);border:2px solid var(--edge);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:800}
+.bonus{display:block;font-family:var(--body);font-style:normal;font-size:12px;font-weight:800}
+.sunny{background:var(--sun)}
+/* five buttons on the menu, so they're a bit slimmer */
+#app.start .btnrow{gap:8px}
+#app.start .btnrow .btn{font-size:18px;padding:8px 12px;min-height:50px}
+/* the drawing pad */
+.pad{position:fixed;inset:0;z-index:30;background:rgba(93,74,126,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.padcard{background:var(--bg);border:3px solid var(--edge);border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;max-height:100%;overflow:auto}
+.pad canvas{width:min(80vw,52vh,420px);aspect-ratio:1;background:#fffdf6;border:3px dashed var(--edge);border-radius:18px;touch-action:none;cursor:crosshair}
+.inks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:420px}
+.inks .sw{width:40px;height:40px}
+/* the scrapbook */
+#app.book{max-width:900px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding-bottom:8px}
+.page{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;text-align:center}
+.page .snap{width:100%;aspect-ratio:3/4;border-radius:12px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:12%;background:#ffd3e6;overflow:hidden}
+.page .snap svg{height:88%}
+.page b{font-family:var(--display);font-size:18px}
+.page small{font-size:12px}
+.bookstars{color:#e8b93c;font-size:20px}
 /* compliment stickers */
 .stickers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .sticker{background:#fff;border:3px solid var(--edge);border-radius:999px;padding:4px 12px;min-height:44px;font-weight:800;font-size:15px;cursor:pointer}
@@ -277,6 +297,21 @@ const THEMES = [
   "Birthday Bash",
 ];
 
+// Each theme has a bonus item (it's free!). Wear it for extra points.
+// Pick any hat or thing to hold from the lists above.
+const THEME_ITEMS = {
+  "Beach Day": "Sand pail",
+  "Royal Ball": "Scepter",
+  "Pajama Party": "Night cap",
+  "Fairy Garden": "Butterfly",
+  "Spooky Night": "Witch hat",
+  "Winter Wonderland": "Earmuffs",
+  "Rainbow Pop": "Lollipop",
+  "Pizza Party": "Pizza slice",
+  "Space Explorer": "Space helmet",
+  "Birthday Bash": "Party hat",
+};
+
 // The picture behind the runway for each theme. A theme with no picture gets pink stripes.
 const BACKDROPS = {
   "Beach Day": "backdrops/beach-day.jpg",
@@ -327,7 +362,7 @@ const HAIR = [
 
 // 5. The hat names. Each hat is drawn in the drawHat part further down.
 //    Want a new hat? Add its name here, then draw it in drawHat!
-const HATS = ["None", "Crown", "Top Hat", "Halo", "Beanie", "Bow", "Hair clips", "Tiara", "Cat ears", "Flower crown"];
+const HATS = ["None", "Crown", "Top Hat", "Halo", "Beanie", "Bow", "Hair clips", "Tiara", "Cat ears", "Flower crown", "Night cap", "Witch hat", "Earmuffs", "Space helmet", "Party hat"];
 
 // 6a. The bodies, and skin colors. How each body is drawn is in the doll part below.
 const BODIES = ["Woman", "Man", "Child"];
@@ -357,7 +392,7 @@ const JACKETS    = ["None", "Jacket"];
 const BAGS       = ["None", "Heart bag"];
 
 // 8. Things to hold. Each one is drawn in drawHeld further down.
-const HELD = ["Nothing", "Handbag", "Flower", "Balloon", "Magic wand", "Umbrella", "Ice cream", "Teddy bear", "Cupcake", "Puppy"];
+const HELD = ["Nothing", "Handbag", "Flower", "Balloon", "Magic wand", "Umbrella", "Ice cream", "Teddy bear", "Cupcake", "Puppy", "Sand pail", "Scepter", "Butterfly", "Lollipop", "Pizza slice"];
 const WINGS = ["None", "Fairy wings"];
 
 // 9. Makeup! The first one in each list is "no makeup", so keep it first.
@@ -392,6 +427,7 @@ const POINTS = {
   perStar: 10,   // for each star the other player gives
   win: 25,       // bonus for winning
   tie: 10,       // bonus when it's a tie
+  theme: 15,     // bonus for wearing the theme's special item
 };
 
 // 11. Prizes! Add one line for each prize and how many points it costs.
@@ -446,7 +482,7 @@ function defaultOutfit() {
     top: pick(0), pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
     bottom: pick(8), style: 0, shoes: "#a996cc",
     hat: 0, held: 0, heldColor: pick(0), lips: null, eyes: null, blush: null,
-    shoeStyle: 0, jacket: 0, jacketColor: "#b9a2e8", bag: 0, bagColor: "#f7a8cc", wings: 0,
+    shoeStyle: 0, jacket: 0, jacketColor: "#b9a2e8", bag: 0, bagColor: "#f7a8cc", wings: 0, art: 0,
   };
 }
 
@@ -463,7 +499,7 @@ function lilyOutfit() {
 const BASICS = {
   top: "#fafafa", pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
   bottom: "#9aa7c7", style: 0, shoes: "#fafafa", shoeStyle: 0,
-  hat: 0, held: 0, jacket: 0, bag: 0, wings: 0, lips: null, eyes: null, blush: null,
+  hat: 0, held: 0, jacket: 0, bag: 0, wings: 0, art: 0, lips: null, eyes: null, blush: null,
 };
 // The man starts with short hair, a tee and pants.
 const MAN_LOOK = () => ({ ...BASICS, hairStyle: HAIR_STYLES.indexOf("Pixie"), top: "#3c64e6", bottom: "#3a4266", shoes: "#7d6f99" });
@@ -519,6 +555,22 @@ function drawHat(name) {
       return `<path d="M70 50 Q100 26 130 50" fill="none" stroke="#3f9d5a" stroke-width="5" stroke-linecap="round"/>` +
         [[72, 48, "#ff8fc4"], [85, 39, "#ffe146"], [100, 35, "#c79bf2"], [115, 39, "#7ad0ff"], [128, 48, "#ff8fc4"]]
           .map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="7" fill="${f}" stroke="#8a72ad" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/>`).join("");
+    case "Night cap":
+      return `<path d="M68 46 Q76 8 112 14 Q148 22 150 66 Q136 40 132 46Z" fill="#b9a2e8" stroke="#3b1d5c" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="66" y="39" width="68" height="10" rx="5" fill="#fff" stroke="#3b1d5c" stroke-width="2"/><circle cx="150" cy="70" r="8" fill="#fff" stroke="#3b1d5c" stroke-width="2"/>`;
+    case "Witch hat":
+      return `<path d="M76 40 Q92 22 104 -2 Q108 8 122 8 Q112 16 124 40Z" fill="#8b6fc4" stroke="#3b1d5c" stroke-width="2.5" stroke-linejoin="round"/>
+              <ellipse cx="100" cy="41" rx="42" ry="7" fill="#8b6fc4" stroke="#3b1d5c" stroke-width="2.5"/><rect x="79" y="30" width="42" height="7" fill="#ffb45c"/>`;
+    case "Earmuffs":
+      return `<path d="M68 66 Q66 26 100 28 Q134 26 132 66" fill="none" stroke="#ff8fc4" stroke-width="6" stroke-linecap="round"/>` +
+        [68, 132].map(x => `<ellipse cx="${x}" cy="72" rx="10" ry="13" fill="#ffc4dd" stroke="#3b1d5c" stroke-width="2.5"/>`).join("");
+    case "Space helmet":
+      return `<circle cx="100" cy="66" r="47" fill="#cdeeff" fill-opacity=".12" stroke="#8fb8e8" stroke-width="5"/>
+              <path d="M68 46 Q78 30 94 26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+              <path d="M100 19 V8" stroke="#8fb8e8" stroke-width="3"/><circle cx="100" cy="7" r="5" fill="#ff8fc4" stroke="#3b1d5c" stroke-width="2"/>`;
+    case "Party hat":
+      return `<path d="M80 40 L100 0 L120 40Z" fill="#7ad0ff" stroke="#3b1d5c" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="100" cy="1" r="6" fill="#ffe146" stroke="#3b1d5c" stroke-width="2"/><circle cx="94" cy="28" r="3.5" fill="#ff8fc4"/><circle cx="107" cy="32" r="3.5" fill="#ffe146"/><circle cx="101" cy="18" r="3" fill="#fff"/>`;
     case "Hair clips": {
       const star = (x, y, r, f) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3}Z" fill="${f}" stroke="#8a72ad" stroke-width="1.2" stroke-linejoin="round"/>`;
       return `<rect x="68" y="51" width="14" height="6" rx="3" transform="rotate(-35 75 54)" fill="#ff8fc4" stroke="#8a72ad" stroke-width="1.5"/>
@@ -655,6 +707,21 @@ function drawHeld(name, c, ln) {
     case "Umbrella":
       return `<path d="M147 184 L160 124" ${ink} stroke-width="3.5" stroke-linecap="round"/>
               <path d="M134 124 Q160 88 186 124 Q173 117 160 124 Q147 117 134 124Z" fill="${c}" ${ln}/>`;
+    case "Sand pail":
+      return `<path d="M133 196 Q146 168 159 196" fill="none" ${ink} stroke-width="2.5"/>
+              <path d="M132 195 H160 L155 220 H137Z" fill="#ffd166" ${ln}/><rect x="130" y="192" width="32" height="7" rx="3" fill="#7ad0ff" ${ln}/>`;
+    case "Scepter":
+      return `<path d="M146 206 V136" stroke="#e8b93c" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="146" cy="130" r="11" fill="#ff8fc4" ${ln}/><path d="M139 120 L146 108 L153 120Z" fill="#ffd166" ${ln}/><circle cx="146" cy="130" r="4" fill="#fff"/>`;
+    case "Butterfly":
+      return [-1, 1].map(d => `<ellipse cx="${156 + d * 9}" cy="154" rx="9" ry="12" transform="rotate(${d * 28} ${156 + d * 9} 154)" fill="#c79bf2" ${ln}/><circle cx="${156 + d * 7}" cy="168" r="6" fill="#ff9ac6" ${ln}/>`).join("") +
+        `<path d="M156 146 V174 M156 147 L151 138 M156 147 L161 138" fill="none" ${ink} stroke-width="2.5" stroke-linecap="round"/>`;
+    case "Lollipop":
+      return `<path d="M146 184 L156 140" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="158" cy="130" r="17" fill="#ff8fc4" ${ln}/>
+              <path d="M158 130 q6 0 6 5 q-1 7 -9 6 q-10 -2 -8 -12 q3 -11 14 -10 q12 3 11 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`;
+    case "Pizza slice":
+      return `<path d="M133 172 Q151 162 169 172 L151 210Z" fill="#ffd166" ${ln}/><path d="M133 172 Q151 162 169 172" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="147" cy="182" r="4.5" fill="#e0617a"/><circle cx="157" cy="180" r="3.5" fill="#e0617a"/><circle cx="151" cy="196" r="3.5" fill="#e0617a"/>`;
     case "Cupcake":
       return `<path d="M135 188 L157 188 L153 205 L139 205Z" fill="#7ad0ff" ${ln}/>
               <path d="M133 189 Q131 176 141 177 Q146 164 151 177 Q161 176 159 189Z" fill="${c}" ${ln}/>
@@ -894,7 +961,7 @@ function doll(o, zoom, bare) {
         ${want("bottom") ? pants + waist + skirt : ""}${want("shoes") ? foot(85) + foot(115) : ""}
         ${want("top") ? `<path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckAbove}` : ""}
         ${want("bottom") ? bow : ""}${want("jacket") ? coat : ""}${want("top") || (bare === "jacket" && jacket) ? sleeve(0) + sleeve(1) : ""}
-        ${want("held") ? drawHeld(HELD[o.held], o.heldColor, ln) : ""}${want("bag") ? bag : ""}
+        ${want("held") ? drawHeld(HELD[o.held], o.heldColor, ln) : ""}${want("bag") ? bag : ""}${want("top") ? artOnShirt(o.art, 80, 128, 40) : ""}
         ${want("hat") ? `<g transform="${headT}">${drawHat(HATS[o.hat])}</g>` : ""}
       </g></g></g></svg>`);
   }
@@ -919,7 +986,7 @@ function doll(o, zoom, bare) {
     ${arm(0)}${arm(1)}
     <path d="${torso}" fill="${skin}" ${ln}/>
     <path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckBelow}
-    ${bow}${coat}${sleeve(0)}${sleeve(1)}${holding()}
+    ${bow}${coat}${sleeve(0)}${sleeve(1)}
     <g class="face" transform="${headT}">
       <path d="M92 92 V110 Q100 117 108 110 V92Z" fill="${skin}" ${ln}/>${neckAbove}
       <circle cx="100" cy="68" r="31" fill="${skin}" ${ln}/>
@@ -939,7 +1006,7 @@ function doll(o, zoom, bare) {
       ${eyes}${brows}${mouth}
       ${drawHat(HATS[o.hat])}
     </g>
-    ${bag}
+    ${bag}${artOnShirt(o.art, 80, 128, 40)}${holding()}
     </g></g></g>
   </svg>`);
 }
@@ -949,7 +1016,7 @@ function doll(o, zoom, bare) {
 function stopTimer() { if (ticker) { clearInterval(ticker); ticker = null; } }
 // Every screen starts here: stop the clock and clear the layout class (the dress-up screen sets its own).
 function enterScreen(cls) {
-  document.querySelectorAll(".ghost").forEach(x => x.remove());
+  document.querySelectorAll(".ghost, .pad").forEach(x => x.remove());
   stopTimer(); app.className = cls || "";
   // Add one step to the browser's history, so its Back button returns to the main menu.
   if (cls !== "start" && !history.state?.away) history.pushState({ away: true }, "");
@@ -970,10 +1037,60 @@ function bindMenu(ask) {
   });
 }
 
+// ----- her own drawings, to wear on a shirt -----
+const ART_KEY = "lily-dress-art-v1";
+let drawings = [];
+try { drawings = JSON.parse(localStorage.getItem(ART_KEY)); } catch (e) { drawings = []; }
+if (!Array.isArray(drawings)) drawings = [];
+const saveDrawings = () => { try { localStorage.setItem(ART_KEY, JSON.stringify(drawings)); } catch (e) { /* saving is optional */ } };
+function artOnShirt(id, x, y, size) {
+  const d = drawings.find(a => a.id === id);
+  return d && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(d.png) ? `<image href="${d.png}" x="${x}" y="${y}" width="${size}" height="${size}"/>` : "";
+}
+
+// The drawing pad: draw with a finger, then wear it.
+function drawingPad(onSave) {
+  const inks = ["#ff7ab8", "#ff9830", "#ffd23f", "#4cc47a", "#4aa8ff", "#a064e6", "#7d5674", "#ffffff"];
+  const box = document.createElement("div");
+  box.className = "pad";
+  box.innerHTML = `<div class="padcard">
+    <h2>Draw a print</h2>
+    <canvas width="320" height="320" aria-label="Drawing space"></canvas>
+    <div class="inks">${inks.map((c, i) => `<button class="sw" data-c="${c}" aria-label="Color ${i + 1}" aria-pressed="${i === 0}" style="background:${c}"></button>`).join("")}</div>
+    <div class="btnrow"><button class="btn small" data-do="cancel">Cancel</button><button class="btn small mint" data-do="clear">Clear</button><button class="btn small sun" data-do="save">Wear it!</button></div>
+  </div>`;
+  document.body.appendChild(box);
+  const canvas = box.querySelector("canvas"), pen = canvas.getContext("2d");
+  pen.lineWidth = 16; pen.lineCap = pen.lineJoin = "round";
+  let color = inks[0], last = null, drew = false;
+  const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height]; };
+  const line = (a, b) => { pen.strokeStyle = color; pen.beginPath(); pen.moveTo(...a); pen.lineTo(...b); pen.stroke(); drew = true; };
+  canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); last = at(e); line(last, [last[0] + .1, last[1]]); });
+  canvas.addEventListener("pointermove", e => { if (last) { const now = at(e); line(last, now); last = now; } });
+  canvas.addEventListener("pointerup", () => { last = null; });
+  canvas.addEventListener("pointercancel", () => { last = null; });
+  box.querySelectorAll(".sw").forEach(b => b.addEventListener("click", () => {
+    color = b.dataset.c;
+    box.querySelectorAll(".sw").forEach(x => x.setAttribute("aria-pressed", x === b));
+  }));
+  box.querySelector('[data-do="cancel"]').addEventListener("click", () => box.remove());
+  box.querySelector('[data-do="clear"]').addEventListener("click", () => { pen.clearRect(0, 0, canvas.width, canvas.height); drew = false; });
+  box.querySelector('[data-do="save"]').addEventListener("click", () => {
+    if (!drew) return flash("Draw something first!");
+    const small = document.createElement("canvas");
+    small.width = small.height = 160;
+    small.getContext("2d").drawImage(canvas, 0, 0, 160, 160);
+    const id = "a" + Date.now().toString(36);
+    if (drawings.length >= 12) drawings.shift();
+    drawings.push({ id, png: small.toDataURL("image/png") });
+    saveDrawings(); box.remove(); onSave(id);
+  });
+}
+
 // ----- the closet: clothes designs saved on this device -----
 const CLOSET_KEY = "lily-dress-closet-v1";
 // These are the parts of an outfit that count as "clothes". Body, skin, hair and makeup are not saved.
-const CLOTHES = ["top", "pattern", "material", "sleeves", "neckline", "length", "bottom", "style", "shoes", "hat", "held", "heldColor", "shoeStyle", "jacket", "jacketColor", "bag", "bagColor", "wings"];
+const CLOTHES = ["top", "pattern", "material", "sleeves", "neckline", "length", "bottom", "style", "shoes", "hat", "held", "heldColor", "shoeStyle", "jacket", "jacketColor", "bag", "bagColor", "wings", "art"];
 let closet = [];
 try { closet = JSON.parse(localStorage.getItem(CLOSET_KEY)); } catch (e) { closet = []; }
 if (!Array.isArray(closet)) closet = [];
@@ -987,6 +1104,7 @@ function cleanClothes(o) {
   const lists = { pattern: PATTERNS, material: MATERIALS, sleeves: TOP_STYLES, neckline: NECKLINES, length: LENGTHS, style: STYLES, hat: HATS, held: HELD, shoeStyle: SHOE_STYLES, jacket: JACKETS, bag: BAGS, wings: WINGS };
   for (const k in lists) if (!(o[k] in lists[k])) o[k] = 0;
   for (const k of ["top", "bottom", "shoes", "heldColor", "jacketColor", "bagColor"]) if (typeof o[k] !== "string" || o[k][0] !== "#") o[k] = COLORS[0].color;
+  if (o.art && !drawings.some(d => d.id === o.art)) o.art = 0;
   return o;
 }
 
@@ -1050,6 +1168,42 @@ const slotOf = item => [["hat", HATS], ["held", HELD], ["wings", WINGS]].find(([
 function onlyOwned(o, name) {
   for (const [k, list] of [["hat", HATS], ["held", HELD], ["wings", WINGS]]) if (!owns(name, list[o[k]])) o[k] = 0;
   return o;
+}
+
+const BOOK_KEY = "lily-dress-scrapbook-v1";
+let book = [];
+try { book = JSON.parse(localStorage.getItem(BOOK_KEY)); } catch (e) { book = []; }
+if (!Array.isArray(book)) book = [];
+const saveBook = () => { try { localStorage.setItem(BOOK_KEY, JSON.stringify(book)); } catch (e) { /* saving is optional */ } };
+const woreThemeItem = (o, theme) => !!THEME_ITEMS[theme] && [HATS[o.hat], HELD[o.held]].includes(THEME_ITEMS[theme]);
+// Every show goes in the book, newest first. The oldest pages drop off after 40.
+function addToBook() {
+  const date = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  [0, 1].forEach(i => book.unshift({ id: Date.now().toString(36) + i, date, theme: G.theme, name: G.names[i],
+    outfit: { ...G.outfits[i] }, stars: G.ratings[i], stickers: (G.stickers[i] || []).map(k => COMPLIMENTS[k]) }));
+  book = book.slice(0, 40);
+  saveBook();
+}
+
+function bookScreen() {
+  enterScreen("book");
+  app.innerHTML = `
+    <div class="top">${MENU_BUTTON}<div class="theme"><small>All your shows</small>Scrapbook</div></div>
+    ${book.length ? `<div class="pages">${book.map(pg => `
+      <div class="page card">
+        <div class="snap"${BACKDROPS[pg.theme] ? ` style="background:url(${BACKDROPS[pg.theme]}) center bottom / cover"` : ""}>${doll(cleanClothes({ ...defaultOutfit(), ...pg.outfit }))}</div>
+        <b>${esc(pg.name)}</b>
+        <small>${esc(pg.theme)} · ${esc(pg.date)}</small>
+        <span class="bookstars">${"★".repeat(pg.stars || 0)}</span>
+        <div class="got">${(pg.stickers || []).map(c => `<span>${esc(c.icon)} ${esc(c.text)}</span>`).join("")}</div>
+        <button class="resetpts" data-id="${esc(pg.id)}">Take out</button>
+      </div>`).join("")}</div>`
+      : `<div class="center"><p>No pages yet. Play a round and your looks will be saved here!</p></div>`}`;
+  bindMenu(false);
+  app.querySelectorAll(".page button").forEach(b => b.addEventListener("click", () => {
+    if (b.textContent !== "Sure?") { b.textContent = "Sure?"; return; }
+    book = book.filter(x => x.id !== b.dataset.id); saveBook(); bookScreen();
+  }));
 }
 
 function shopScreen(who) {
@@ -1156,6 +1310,7 @@ function startScreen() {
         <button class="btn mint" id="studio">Design Studio</button>
         <button class="btn sun" id="lab">Spell Lab</button>
         <button class="btn" id="shop">Shop</button>
+        <button class="btn mint" id="book">Scrapbook</button>
       </div>
     </div>`;
   const n0 = document.getElementById("n0"), n1 = document.getElementById("n1");
@@ -1185,6 +1340,7 @@ function startScreen() {
     shopScreen(0);
   });
   bindMute();
+  document.getElementById("book").addEventListener("click", bookScreen);
   const tc = document.getElementById("tc");
   tc.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     G.time = Number(b.dataset.s);
@@ -1314,6 +1470,7 @@ function dressScreen(p, studio) {
     { group: "Top", key: "sleeves", label: "Sleeves", kind: "list", list: TOP_STYLES },
     { group: "Top", key: "neckline", label: "Neck", kind: "list", list: NECKLINES },
     { group: "Top", key: "length", label: "Length", kind: "list", list: LENGTHS },
+    { group: "Top", key: "art", label: "My art", kind: "art" },
     { group: "Top", key: "jacket", label: "Jacket", kind: "list", list: JACKETS },
     { group: "Top", key: "jacketColor", label: "Jacket color", kind: "color", swatches: COLORS },
     { group: "Bottom", key: "bottom", label: "Color", kind: "color", swatches: COLORS },
@@ -1346,7 +1503,7 @@ function dressScreen(p, studio) {
         ? `${MENU_BUTTON}
            <div class="theme"><small>Design Studio</small>Make clothes to keep</div>`
         : `${MENU_BUTTON}
-           <div class="theme"><small>${esc(G.names[p])}'s theme</small>${esc(G.theme)}</div>
+           <div class="theme"><small>${esc(G.names[p])}'s theme</small>${esc(G.theme)}${THEME_ITEMS[G.theme] ? `<em class="bonus">Bonus: ${esc(THEME_ITEMS[G.theme].toLowerCase())}</em>` : ""}</div>
            <div class="timer" id="timer">${timed ? clock(left) : "∞"}</div>
            ${timed ? `<button class="plus" id="plus" aria-label="Add 30 seconds">+30s</button>` : ""}`}
     </div>
@@ -1384,6 +1541,7 @@ function dressScreen(p, studio) {
     const c = cats[tab];
     if (c.kind === "color") return drawPicker(c);
     if (c.kind === "closet") return drawCloset();
+    if (c.kind === "art") return drawArt();
     const part = PIECE_PARTS[c.key];
     optsEl.innerHTML = c.list.map((name, i) => {
       const lock = owns(me, name) ? "" : "🔒 ";
@@ -1404,6 +1562,29 @@ function dressScreen(p, studio) {
       };
       if (b.classList.contains("piece")) makeDraggable(b, dollbox, wear);
       else b.addEventListener("click", wear);
+    });
+  }
+
+  // Her drawings. New ones are made in the Design Studio, where there's no timer.
+  function drawArt() {
+    const wearing = drawings.some(d => d.id === o.art);
+    optsEl.innerHTML =
+      (studio ? `<button class="pill sunny" id="newart">✏️ Draw new</button>` : "") +
+      `<button class="pill" data-a="0" aria-pressed="${!wearing}">None</button>` +
+      drawings.map((d, i) => `<button class="piece" data-a="${d.id}" aria-pressed="${o.art === d.id}" aria-label="Drawing ${i + 1}"><svg viewBox="0 0 160 160">${artOnShirt(d.id, 0, 0, 160)}</svg></button>`).join("") +
+      (studio && wearing ? `<button class="pill" id="delart">Throw this one away</button>` : "") +
+      (!studio && !drawings.length ? `<p class="empty">Draw prints in the Design Studio, then wear them here.</p>` : "");
+    const put = id => { o.art = id; drawDoll(); sound("snap"); drawArt(); };
+    optsEl.querySelectorAll("[data-a]").forEach(b => {
+      const wear = () => put(b.dataset.a === "0" ? 0 : b.dataset.a);
+      if (b.classList.contains("piece")) makeDraggable(b, dollbox, wear);
+      else b.addEventListener("click", wear);
+    });
+    document.getElementById("newart")?.addEventListener("click", () => drawingPad(put));
+    const del = document.getElementById("delart");
+    del?.addEventListener("click", () => {
+      if (del.textContent !== "Sure?") { del.textContent = "Sure?"; return; }
+      drawings = drawings.filter(d => d.id !== o.art); saveDrawings(); put(0);
     });
   }
 
@@ -1483,7 +1664,7 @@ function dressScreen(p, studio) {
         return;
       }
       cards.innerHTML = [...closet].reverse().map(d => {
-        const look = cleanClothes({ ...o, shoeStyle: 0, jacket: 0, bag: 0, wings: 0, ...d.clothes });
+        const look = cleanClothes({ ...o, shoeStyle: 0, jacket: 0, bag: 0, wings: 0, art: 0, ...d.clothes });
         return `<div class="ccard">
           <button class="cwear" data-id="${d.id}" aria-label="Wear ${esc(d.name)}">${doll(look, false, true)}<span>${esc(d.name)}</span></button>
           <button class="cdel" data-id="${d.id}" aria-label="Delete ${esc(d.name)}">×</button>
@@ -1492,7 +1673,7 @@ function dressScreen(p, studio) {
       cards.querySelectorAll(".cwear").forEach(b => b.addEventListener("click", () => {
         const d = closet.find(x => x.id === b.dataset.id);
         if (!d) return;
-        Object.assign(o, onlyOwned(cleanClothes({ ...o, shoeStyle: 0, jacket: 0, bag: 0, wings: 0, ...d.clothes }), me));
+        Object.assign(o, onlyOwned(cleanClothes({ ...o, shoeStyle: 0, jacket: 0, bag: 0, wings: 0, art: 0, ...d.clothes }), me));
         drawDoll();
         const nm = document.getElementById(studio ? "dname" : "cname");
         if (nm) nm.value = d.name;
@@ -1635,6 +1816,7 @@ function resultsScreen() {
     const parts = [[`${POINTS.play} for playing`, POINTS.play], [`${r * POINTS.perStar} for ${r} star${r === 1 ? "" : "s"}`, r * POINTS.perStar]];
     if (won) parts.push([`${POINTS.win} winner bonus`, POINTS.win]);
     if (a === b) parts.push([`${POINTS.tie} tie bonus`, POINTS.tie]);
+    if (woreThemeItem(G.outfits[i], G.theme)) parts.push([`${POINTS.theme} for the ${THEME_ITEMS[G.theme].toLowerCase()}`, POINTS.theme]);
     const gain = parts.reduce((t, x) => t + x[1], 0);
     return { won, gain, why: parts.map(x => x[0]).join(" + "), total: addPoints(G.names[i], gain) };
   });
@@ -1656,6 +1838,7 @@ function resultsScreen() {
     <div class="row2">${card(0)}${card(1)}</div>
     <p style="margin:0;text-align:center;font-size:18px">Theme was ${esc(G.theme)}</p>
     <div class="btnrow"><button class="btn" id="again">Play again</button><button class="btn mint" id="menu">Main menu</button><button class="btn sun" id="lab2">Spell Lab</button></div>`;
+  addToBook();
   sound("win");
   document.getElementById("lab2").addEventListener("click", labScreen);
   document.getElementById("again").addEventListener("click", goHome);
@@ -1686,6 +1869,14 @@ const LAB_MODULES = [
               s: { hint: "a trick", options: ["twirl", "jump", "walk"] } },
     goal: p => p.steps.some(s => s.t === "act" && s.times >= 2),
     nudge: "To finish this lesson, repeat a trick 2 or more times." },
+  { id: "gear", title: "Dress-up",
+    intro: "Spells can dress her up too! Pick a hat and something to hold. Things you bought in the Shop work in spells.",
+    lines: ['hat = "{h}"', 'hold = "{i}"'],
+    blanks: { h: { hint: "a hat", options: ["crown", "bow", "halo", "beanie", "top hat"], owned: ["tiara", "cat ears", "flower crown"] },
+              i: { hint: "a thing", options: ["flower", "balloon", "teddy bear", "magic wand"], owned: ["puppy", "cupcake"] },
+              w: { hint: "on or off", options: ["on", "off"] } },
+    goal: p => p.steps.some(s => s.t === "wear" && s.part === "hat") && p.steps.some(s => s.t === "wear" && s.part === "held"),
+    nudge: "To finish this lesson, change the hat and what she holds." },
 ];
 const SPELL_TRICKS = ["twirl", "jump", "walk"];
 
@@ -1715,6 +1906,16 @@ function castParse(text) {
       const color = SPELL_COLORS[name] || (/^#[0-9a-f]{6}$/i.test(name) ? name : null);
       if (!color) return { error: name ? `${at}I don't know the color "${name}" yet. Try: ${colorNames.slice(0, 6).join(", ")}.` : `${at}The blank is empty. Fill it in!` };
       steps.push({ t: "set", part: m[1].toLowerCase(), color });
+    } else if ((m = r.match(/^(hat|hold|wings)\s*=\s*(.*)$/i))) {
+      const q = m[2].match(/^"([^"]*)"$/);
+      if (!q) return { error: `${at}Magic words need quote marks around them, like "crown".` };
+      const word = q[1].trim().toLowerCase(), kind = m[1].toLowerCase();
+      if (!word) return { error: `${at}The blank is empty. Fill it in!` };
+      const list = { hat: HATS, hold: HELD, wings: WINGS }[kind];
+      const want = kind === "wings" ? { on: "fairy wings", off: "none" }[word] : word === "none" ? list[0].toLowerCase() : word;
+      const index = list.findIndex(x => x.toLowerCase() === want);
+      if (index < 0) return { error: `${at}I don't know "${word}" yet. Check the spelling.` };
+      steps.push({ t: "wear", part: kind === "hold" ? "held" : kind, index, item: list[index] });
     } else if ((m = r.match(/^walk\s+speed\s*=\s*(.*)$/i))) {
       const n = Number(m[1]);
       if (!m[1].trim() || !Number.isInteger(n) || n < 1 || n > 5) return { error: `${at}Speed needs a number from 1 to 5.` };
@@ -1757,10 +1958,12 @@ function labScreen() {
     <button class="pill" data-m="${i}" aria-pressed="${i === G.labMod}" ${unlocked(i) ? "" : "disabled"}>
       ${i + 1}. ${m.title}<small>${labHas(who(), m.id) ? "done" : unlocked(i) ? "ready" : "locked"}</small></button>`).join("");
 
+  const linesOf = m => m.id === "gear" && owns(who(), "Fairy wings") ? [...m.lines, 'wings = "{w}"'] : m.lines;
+
   function codeHtml(m) {
-    return m.lines.map((ln, i) => {
+    return linesOf(m).map((ln, i) => {
       const body = esc(ln).replace(/\{(\w+)\}/g, (_, k) => {
-        const b = m.blanks[k], w = Math.max(b.hint.length, ...b.options.map(x => x.length), 3) + 1;
+        const b = m.blanks[k], w = Math.max(b.hint.length, ...b.options.concat(b.owned || []).map(x => x.length), 3) + 2;
         return `<input type="text" class="blank" data-k="${k}" style="width:${w}ch" placeholder="${esc(b.hint)}" aria-label="${esc(b.hint)}" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">`;
       });
       return `<div><span class="ln">${i + 1}</span>${body}</div>`;
@@ -1779,7 +1982,8 @@ function labScreen() {
     const inputs = [...document.querySelectorAll("#code input.blank")];
     const showChips = k => {
       focused = k;
-      const b = m.blanks[k];
+      const blank = m.blanks[k];
+      const b = { ...blank, options: [...blank.options, ...(blank.owned || []).filter(w => SHOP.some(x => x.name.toLowerCase() === w && owns(who(), x.name)))] };
       document.getElementById("chips").innerHTML = `<span class="lbl">Pick a word or type one:</span>` +
         b.options.map(w => `<button class="pill" data-w="${esc(w)}">${esc(w)}</button>`).join("");
       document.querySelectorAll("#chips .pill").forEach(c => c.addEventListener("click", () => {
@@ -1804,15 +2008,18 @@ function labScreen() {
     const m = LAB_MODULES[G.labMod];
     const vals = {};
     document.querySelectorAll("#code input.blank").forEach(x => { vals[x.dataset.k] = x.value.trim(); });
-    const text = m.lines.map(ln => ln.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "")).join("\n");
+    const text = linesOf(m).map(ln => ln.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "")).join("\n");
     const parsed = castParse(text);
     if (parsed.error) { say(parsed.error, "err"); return; }
+    const locked = parsed.steps.find(x => x.t === "wear" && !owns(who(), x.item));
+    if (locked) { say(`Buy the ${locked.item.toLowerCase()} in the Shop first!`, "err"); return; }
 
     casting = true; document.getElementById("run").disabled = true;
     say("Casting...", "");
     const dollEl = document.getElementById("labdoll");
     for (const s of parsed.steps) {
       if (s.t === "set") { o[s.part] = s.color; dollEl.innerHTML = doll(o); }
+      else if (s.t === "wear") { o[s.part] = s.index; dollEl.innerHTML = doll(o); sound("snap"); await labWait(350); }
       else if (s.t === "speed") { G.labSpeed = s.n; dollEl.style.setProperty("--walk", walkSecs(s.n)); }
       else for (let i = 0; i < s.times; i++) await labAct(s.spell, dollEl);
     }
