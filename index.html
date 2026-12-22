@@ -11,14 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dress Up Show">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#efe3ff">
+<meta name="theme-color" content="#f4eefd">
 <style>@font-face{font-family:'Baloo 2';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}</style>
 <style>
 /* Plan: one bright world, single theme. Sticker-sheet pink and sunshine on lilac, chunky outlines.
    Layout: one screen at a time, doll in the middle, big thumb-sized controls underneath. */
 :root{
-  --ink:#3b1d5c; --bg:#efe3ff; --card:#ffffff; --pink:#ff4fa0; --sun:#ffcf3f; --mint:#5fe0c0;
-  --soft:#d9c3f5;
+  --ink:#5d4a7e; --edge:#b3a1d4; --bg:#f4eefd; --card:#ffffff; --pink:#ffc4dd; --sun:#ffe6a6; --mint:#c2eee0;
+  --soft:#e7dcf8;
   --display:'Baloo 2','Trebuchet MS',sans-serif; --body:'Nunito','Trebuchet MS',sans-serif;
   color-scheme: light;
 }
@@ -38,15 +38,15 @@ input{-webkit-user-select:text;user-select:text}
 h1,h2{font-family:var(--display);font-weight:800;margin:0;line-height:1.05;text-wrap:balance}
 h1{font-size:clamp(40px,12vw,60px)}
 h2{font-size:28px}
-.btn{background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 20px;font-family:var(--display);font-weight:800;font-size:22px;box-shadow:0 5px 0 var(--ink);cursor:pointer;min-height:56px}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn{background:var(--pink);color:var(--ink);border:3px solid var(--edge);border-radius:18px;padding:12px 20px;font-family:var(--display);font-weight:800;font-size:22px;box-shadow:0 5px 0 var(--edge);cursor:pointer;min-height:56px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
 .btn:disabled{background:var(--soft);color:#8b6fb0;box-shadow:0 5px 0 #a98fd0;border-color:#a98fd0;cursor:default}
 .btn:focus-visible,.sw:focus-visible,.pill:focus-visible,.tab:focus-visible,.star:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .btn.sun{background:var(--sun);color:var(--ink)}
-.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px 16px}
+.card{background:var(--card);border:3px solid var(--edge);border-radius:22px;padding:14px 16px}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;flex:1}
 label{display:flex;flex-direction:column;gap:4px;font-size:16px;text-align:left}
-input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:22px;font-weight:800;background:#fff;width:100%}
+input[type=text]{border:3px solid var(--edge);border-radius:14px;padding:10px 12px;font-size:22px;font-weight:800;background:#fff;width:100%}
 .names{display:flex;flex-direction:column;gap:10px;width:100%}
 .resetpts{align-self:center;background:none;border:0;text-decoration:underline;font-weight:800;font-size:14px;min-height:44px;cursor:pointer}
 #app.shop{max-width:720px}
@@ -76,21 +76,21 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
 .labmods .pill{flex:1;min-height:56px;font-size:16px;line-height:1.1;padding:4px 6px}
 .labmods .pill small{display:block;font-family:var(--body);font-size:12px}
 .labmods .pill:disabled{background:var(--soft);color:#8b6fb0;border-color:#a98fd0;cursor:default}
-.labstage{flex:1;min-height:200px;display:flex;justify-content:center;align-items:center;border:3px solid var(--ink);border-radius:22px;padding:8px;perspective:700px;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 0%,#fff6c9 0%,rgba(255,246,201,0) 60%),repeating-linear-gradient(90deg,#c9a8f5 0 28px,#b88ef0 28px 56px)}
+.labstage{flex:1;min-height:200px;display:flex;justify-content:center;align-items:center;border:3px solid var(--edge);border-radius:22px;padding:8px;perspective:700px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#fff6c9 0%,rgba(255,246,201,0) 60%),repeating-linear-gradient(90deg,#ded0fa 0 28px,#d3c2f7 28px 56px)}
 #labdoll{height:100%;display:flex;justify-content:center;align-items:center}
 #labdoll svg{height:100%;max-height:360px}
 .labcard{display:flex;flex-direction:column;gap:10px}
 .labcard h3{font-family:var(--display);font-weight:800;font-size:22px;margin:0}
 .labcard p{margin:0;font-size:16px;line-height:1.3}
-.code{background:#2b1850;color:#fff;border-radius:16px;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:700;line-height:2.1;overflow-x:auto;white-space:nowrap}
-.code .ln{color:#8f77c4;margin-right:12px;font-size:15px}
-.code input[type=text].blank{width:auto;display:inline-block;border:3px dashed var(--sun);background:#4a2b86;color:var(--sun);border-radius:10px;padding:0 6px;font:inherit;line-height:1.5;text-align:center}
-.code input[type=text].blank:focus{border-style:solid;outline:none;background:#5d37a8}
+.code{background:#665591;color:#fff;border-radius:16px;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:700;line-height:2.1;overflow-x:auto;white-space:nowrap}
+.code .ln{color:#cbbcf0;margin-right:12px;font-size:15px}
+.code input[type=text].blank{width:auto;display:inline-block;border:3px dashed var(--sun);background:#54447c;color:var(--sun);border-radius:10px;padding:0 6px;font:inherit;line-height:1.5;text-align:center}
+.code input[type=text].blank:focus{border-style:solid;outline:none;background:#4a3b70}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chips .lbl{font-size:14px;font-weight:800}
 .chips .pill{min-height:44px;padding:4px 14px}
-.labmsg{min-height:44px;border-radius:14px;padding:8px 12px;font-size:16px;font-weight:800;background:#fff;border:3px solid var(--ink)}
+.labmsg{min-height:44px;border-radius:14px;padding:8px 12px;font-size:16px;font-weight:800;background:#fff;border:3px solid var(--edge)}
 .labmsg.ok{background:var(--mint)}
 .labmsg.err{background:#ffe1ec}
 @media (min-width:760px){
@@ -107,13 +107,13 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
 
 <style>
 .top{display:flex;align-items:center;gap:10px}
-.theme{flex:1;background:var(--sun);border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1}
+.theme{flex:1;background:var(--sun);border:3px solid var(--edge);border-radius:16px;padding:6px 12px;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1}
 .theme small{display:block;font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.timer{flex:none;width:68px;height:68px;border-radius:50%;background:var(--pink);color:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:24px}
-.timer.low{background:#e0243f}
-.dollbox{position:relative;cursor:pointer;flex:1;min-height:150px;display:flex;justify-content:center;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:6px}
+.timer{flex:none;width:68px;height:68px;border-radius:50%;background:var(--pink);color:var(--ink);border:3px solid var(--edge);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:24px}
+.timer.low{background:#f59aab}
+.dollbox{position:relative;cursor:pointer;flex:1;min-height:150px;display:flex;justify-content:center;align-items:center;background:var(--card);border:3px solid var(--edge);border-radius:22px;padding:6px}
 .dollbox svg{height:100%;max-height:340px}
-.plus{flex:none;background:var(--mint);border:3px solid var(--ink);border-radius:14px;padding:6px 10px;font-family:var(--display);font-weight:800;font-size:16px;cursor:pointer;min-height:44px}
+.plus{flex:none;background:var(--mint);border:3px solid var(--edge);border-radius:14px;padding:6px 10px;font-family:var(--display);font-weight:800;font-size:16px;cursor:pointer;min-height:44px}
 .plus:active{transform:translateY(2px)}
 .groups .tab{background:var(--sun);font-size:19px}
 .groups .tab[aria-selected=true]{background:var(--ink);color:#fff}
@@ -125,54 +125,54 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
 .btn.mint{background:var(--mint);color:var(--ink)}
 .btn.small{min-height:44px;padding:6px 14px;font-size:18px}
 .savebar,.saverow{display:flex;gap:10px;align-items:center}
-.savebar input,.saverow input{flex:1;min-width:0;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:18px;font-weight:800;background:#fff;height:52px}
+.savebar input,.saverow input{flex:1;min-width:0;border:3px solid var(--edge);border-radius:14px;padding:8px 12px;font-size:18px;font-weight:800;background:#fff;height:52px}
 .closet{display:flex;flex-direction:column;gap:8px;width:100%}
 .cards{display:flex;gap:10px;overflow-x:auto;padding:12px 8px 8px}
 .empty{margin:0;font-size:16px}
 .ccard{position:relative;flex:none;width:92px}
-.cwear{width:100%;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 2px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:13px}
+.cwear{width:100%;background:#fff;border:3px solid var(--edge);border-radius:14px;padding:4px 2px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:13px}
 .cwear svg{height:100px}
 .cwear span{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdel{position:absolute;top:-6px;right:-6px;min-width:28px;height:28px;border-radius:14px;border:2px solid var(--ink);background:var(--soft);font-weight:800;font-size:16px;line-height:1;padding:0 6px;cursor:pointer}
-.cdel.armed{background:#e0243f;color:#fff;font-size:13px}
+.cdel{position:absolute;top:-6px;right:-6px;min-width:28px;height:28px;border-radius:14px;border:2px solid var(--edge);background:var(--soft);font-weight:800;font-size:16px;line-height:1;padding:0 6px;cursor:pointer}
+.cdel.armed{background:#d9607a;color:#fff;font-size:13px}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-family:var(--display);font-weight:800;font-size:18px;z-index:10;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .tlabel{font-family:var(--display);font-weight:800;font-size:20px;margin-bottom:8px}
 .timechoices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .timechoices .pill{min-height:44px;padding:4px 14px}
-.pts{font-size:15px;font-weight:800;color:var(--pink);text-align:left;margin:-4px 0 4px}
-.res .gain{font-family:var(--display);font-weight:800;font-size:22px;color:var(--pink)}
+.pts{font-size:15px;font-weight:800;color:#c9578b;text-align:left;margin:-4px 0 4px}
+.res .gain{font-family:var(--display);font-weight:800;font-size:22px;color:#c9578b}
 .res .why{font-size:12px;line-height:1.2}
 .res .tot{font-weight:800;font-size:16px}
 .twinkle{animation:twinkle 1.4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:.55}50%{opacity:1}}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
-.tab{flex:none;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer}
+.tab{flex:none;background:#fff;border:3px solid var(--edge);border-radius:14px;padding:6px 14px;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--ink);color:#fff}
 .opts{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 8px;min-height:144px;align-items:flex-start}
 .picker{display:flex;gap:14px;align-items:center;width:100%}
 .wheelwrap{position:relative;width:132px;height:132px;flex:none;touch-action:none}
-.wheel{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid var(--ink);cursor:crosshair;
+.wheel{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid var(--edge);cursor:crosshair;
   background:radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)}
 .dim{position:absolute;inset:0;background:#000;pointer-events:none}
-.marker{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--ink);pointer-events:none}
+.marker{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--edge);pointer-events:none}
 .pside{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .swgrid{display:flex;flex-wrap:wrap;gap:6px}
 .swgrid .sw{width:30px;height:30px;border-width:2px}
-.swgrid .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--sun),0 0 0 4px var(--ink)}
+.swgrid .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--sun),0 0 0 4px var(--edge)}
 .vlabel{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:800}
-.vlabel input{width:100%;accent-color:var(--pink);height:28px}
+.vlabel input{width:100%;accent-color:#c9578b;height:28px}
 .pside .pill{min-height:40px;padding:4px 12px;font-size:16px}
-.sw{flex:none;width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0}
+.sw{flex:none;width:48px;height:48px;border-radius:50%;border:3px solid var(--edge);cursor:pointer;padding:0}
 .sw.none-old{background:linear-gradient(135deg,#fff 43%,#e0243f 43% 57%,#fff 57%)}
-.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--sun),0 0 0 7px var(--ink)}
-.pill{flex:none;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 16px;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer;min-height:48px}
-.pill[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--ink)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--sun),0 0 0 7px var(--edge)}
+.pill{flex:none;background:#fff;border:3px solid var(--edge);border-radius:14px;padding:8px 16px;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer;min-height:48px}
+.pill[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--edge)}
 </style>
 
 <style>
-.stage{flex:1;min-height:200px;display:flex;justify-content:center;border:3px solid var(--ink);border-radius:22px;padding:8px;background:
+.stage{flex:1;min-height:200px;display:flex;justify-content:center;border:3px solid var(--edge);border-radius:22px;padding:8px;background:
   radial-gradient(ellipse at 50% 0%,#fff6c9 0%,rgba(255,246,201,0) 60%),
-  repeating-linear-gradient(90deg,#ff8cc4 0 28px,#ff6ab2 28px 56px)}
+  repeating-linear-gradient(90deg,#ffd3e6 0 28px,#ffc4dd 28px 56px)}
 .stage{overflow:hidden}
 .stage{align-items:flex-end}
 .stage{padding-bottom:13%}   /* she stops here, before the end of the runway */
@@ -183,14 +183,24 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
   75%,92%{opacity:1;transform:translateY(0) scale(1)}
   100%{opacity:0;transform:translateY(0) scale(1)}
 }
-.reset{position:absolute;right:10px;bottom:8px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:4px 12px;font-size:14px;font-weight:800;min-height:44px;cursor:pointer}
-.hint{position:absolute;left:10px;bottom:8px;background:var(--sun);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:800}
+.reset{position:absolute;right:10px;bottom:8px;background:#fff;border:2px solid var(--edge);border-radius:12px;padding:4px 12px;font-size:14px;font-weight:800;min-height:44px;cursor:pointer}
+.hint{position:absolute;left:10px;bottom:8px;background:var(--sun);border:2px solid var(--edge);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:800}
+/* paper pieces to drag onto the doll */
+.piece{flex:none;width:104px;background:#fff;border:3px solid var(--edge);border-radius:14px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:grab;font-size:13px;font-weight:800;touch-action:pan-x}
+.piece svg{width:100%;height:76px;pointer-events:none}
+.piece[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--edge)}
+.ghost{position:fixed;z-index:20;width:150px;height:130px;margin:-65px 0 0 -75px;pointer-events:none;transform:rotate(-6deg)}
+.ghost svg{width:100%;height:100%}
+.dollbox.over{outline:5px dashed var(--pink);outline-offset:-10px}
+.flap{transform-box:fill-box;transform-origin:left center;animation:fold .5s ease-in .45s forwards}
+@keyframes fold{to{transform:scaleX(0)}}
+@media (min-width:760px){.piece{touch-action:pan-y;width:118px}}
 /* a paper doll walks in one piece: rock left, hop, rock right */
 .fig{transform-box:view-box;transform-origin:100px 306px}
 .walking .fig{animation:hop var(--walk,.8s) ease-in-out infinite}
 @keyframes hop{0%,50%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-9px) rotate(-4deg)}75%{transform:translateY(-9px) rotate(4deg)}}
 /* her photos-style pictures get the same white sticker edge */
-.buddy,.star-pic{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(1px 4px 3px rgba(59,29,92,.35))}
+.buddy,.star-pic{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(1px 4px 3px rgba(138,114,173,.3))}
 /* dressing table: dotted craft paper with strips of tape */
 .dollbox{background:radial-gradient(#d6c4f2 1.6px,transparent 2px) 0 0/18px 18px,#fffdf6}
 .dollbox::before,.dollbox::after{content:"";position:absolute;top:-6px;width:74px;height:22px;background:rgba(255,207,63,.75);transform:rotate(-24deg);left:-16px;pointer-events:none}
@@ -205,9 +215,9 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
 .res .nm{font-family:var(--display);font-weight:800;font-size:22px}
 .res .st{font-size:22px;color:var(--sun);-webkit-text-stroke:1.5px var(--ink);white-space:nowrap}
 .res .st .off{color:var(--soft);-webkit-text-stroke:1px #b99be0}
-.res.win .st{color:var(--pink)}
+.res.win .st{color:#c9578b}
 .res.win{background:var(--sun)}
-.banner{background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px;font-family:var(--display);font-weight:800;font-size:28px;text-align:center}
+.banner{background:var(--pink);color:var(--ink);border:3px solid var(--edge);border-radius:18px;padding:10px;font-family:var(--display);font-weight:800;font-size:28px;text-align:center}
 </style>
 
 <style>
@@ -411,7 +421,7 @@ function defaultOutfit() {
     body: 0, skin: SKIN_TONES[1].color,
     hairStyle: 0, hair: HAIR[0].color,
     top: pick(0), pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
-    bottom: pick(8), style: 0, shoes: pick(11),
+    bottom: pick(8), style: 0, shoes: "#a996cc",
     hat: 0, held: 0, heldColor: pick(0), lips: null, eyes: null, blush: null,
     shoeStyle: 0, jacket: 0, jacketColor: "#b9a2e8", bag: 0, bagColor: "#f7a8cc", wings: 0,
   };
@@ -433,7 +443,7 @@ const BASICS = {
   hat: 0, held: 0, jacket: 0, bag: 0, wings: 0, lips: null, eyes: null, blush: null,
 };
 // The man starts with short hair, a tee and pants.
-const MAN_LOOK = () => ({ ...BASICS, hairStyle: HAIR_STYLES.indexOf("Pixie"), top: "#3c64e6", bottom: "#3a4266", shoes: "#282830" });
+const MAN_LOOK = () => ({ ...BASICS, hairStyle: HAIR_STYLES.indexOf("Pixie"), top: "#3c64e6", bottom: "#3a4266", shoes: "#7d6f99" });
 
 // Switching to or from the man swaps the whole look, and remembers the one you had.
 const otherLooks = new WeakMap();
@@ -460,38 +470,38 @@ function esc(s) {
 function drawHat(name) {
   switch (name) {
     case "Crown":
-      return `<path d="M74 40 L76 14 L88 28 L100 10 L112 28 L124 14 L126 40Z" fill="#ffc83d" stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"/>
+      return `<path d="M74 40 L76 14 L88 28 L100 10 L112 28 L124 14 L126 40Z" fill="#ffc83d" stroke="#8a72ad" stroke-width="3" stroke-linejoin="round"/>
               <circle cx="100" cy="30" r="4" fill="#ff4fa0"/>`;
     case "Top Hat":
-      return `<rect x="78" y="2" width="44" height="34" rx="4" fill="#2a2433" stroke="#3b1d5c" stroke-width="3"/>
+      return `<rect x="78" y="2" width="44" height="34" rx="4" fill="#8b7bb0" stroke="#8a72ad" stroke-width="3"/>
               <rect x="78" y="24" width="44" height="8" fill="#ff4fa0"/>
-              <rect x="64" y="34" width="72" height="9" rx="4.5" fill="#2a2433" stroke="#3b1d5c" stroke-width="3"/>`;
+              <rect x="64" y="34" width="72" height="9" rx="4.5" fill="#8b7bb0" stroke="#8a72ad" stroke-width="3"/>`;
     case "Halo":
       return `<ellipse cx="100" cy="16" rx="28" ry="7" fill="none" stroke="#ffd84d" stroke-width="7"/>
-              <ellipse cx="100" cy="16" rx="28" ry="7" fill="none" stroke="#3b1d5c" stroke-width="1.5"/>`;
+              <ellipse cx="100" cy="16" rx="28" ry="7" fill="none" stroke="#8a72ad" stroke-width="1.5"/>`;
     case "Beanie":
-      return `<path d="M68 44 Q70 6 100 6 Q130 6 132 44Z" fill="#7ad0ff" stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"/>
-              <rect x="66" y="38" width="68" height="11" rx="5.5" fill="#4aa8e0" stroke="#3b1d5c" stroke-width="3"/>
-              <circle cx="100" cy="6" r="9" fill="#fff" stroke="#3b1d5c" stroke-width="3"/>`;
+      return `<path d="M68 44 Q70 6 100 6 Q130 6 132 44Z" fill="#7ad0ff" stroke="#8a72ad" stroke-width="3" stroke-linejoin="round"/>
+              <rect x="66" y="38" width="68" height="11" rx="5.5" fill="#4aa8e0" stroke="#8a72ad" stroke-width="3"/>
+              <circle cx="100" cy="6" r="9" fill="#fff" stroke="#8a72ad" stroke-width="3"/>`;
     case "Bow":
-      return `<path d="M100 34 L70 18 L70 50Z M100 34 L130 18 L130 50Z" fill="#ff5fa2" stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"/>
-              <circle cx="100" cy="34" r="8" fill="#e0357f" stroke="#3b1d5c" stroke-width="3"/>`;
+      return `<path d="M100 34 L70 18 L70 50Z M100 34 L130 18 L130 50Z" fill="#ff5fa2" stroke="#8a72ad" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="100" cy="34" r="8" fill="#e0357f" stroke="#8a72ad" stroke-width="3"/>`;
     case "Tiara":
-      return `<path d="M76 43 L80 30 L89 38 L100 22 L111 38 L120 30 L124 43 Q100 35 76 43Z" fill="#cfe8ff" stroke="#3b1d5c" stroke-width="2" stroke-linejoin="round"/>
+      return `<path d="M76 43 L80 30 L89 38 L100 22 L111 38 L120 30 L124 43 Q100 35 76 43Z" fill="#cfe8ff" stroke="#8a72ad" stroke-width="2" stroke-linejoin="round"/>
               <circle cx="100" cy="33" r="3.5" fill="#ff4fa0"/><circle cx="87" cy="39" r="2" fill="#9a5fe0"/><circle cx="113" cy="39" r="2" fill="#9a5fe0"/>`;
     case "Cat ears":
-      return [-1, 1].map(d => `<path d="M${100 + d * 32} 49 L${100 + d * 34} 17 L${100 + d * 8} 36Z" fill="#4a3a5c" stroke="#3b1d5c" stroke-width="2.5" stroke-linejoin="round"/>
+      return [-1, 1].map(d => `<path d="M${100 + d * 32} 49 L${100 + d * 34} 17 L${100 + d * 8} 36Z" fill="#a996cc" stroke="#8a72ad" stroke-width="2.5" stroke-linejoin="round"/>
               <path d="M${100 + d * 28} 42 L${100 + d * 30} 26 L${100 + d * 16} 36Z" fill="#ff9ac6"/>`).join("");
     case "Flower crown":
       return `<path d="M70 50 Q100 26 130 50" fill="none" stroke="#3f9d5a" stroke-width="5" stroke-linecap="round"/>` +
         [[72, 48, "#ff8fc4"], [85, 39, "#ffe146"], [100, 35, "#c79bf2"], [115, 39, "#7ad0ff"], [128, 48, "#ff8fc4"]]
-          .map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="7" fill="${f}" stroke="#3b1d5c" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/>`).join("");
+          .map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="7" fill="${f}" stroke="#8a72ad" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/>`).join("");
     case "Hair clips": {
-      const star = (x, y, r, f) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3}Z" fill="${f}" stroke="#3b1d5c" stroke-width="1.2" stroke-linejoin="round"/>`;
-      return `<rect x="68" y="51" width="14" height="6" rx="3" transform="rotate(-35 75 54)" fill="#ff8fc4" stroke="#3b1d5c" stroke-width="1.5"/>
+      const star = (x, y, r, f) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3}Z" fill="${f}" stroke="#8a72ad" stroke-width="1.2" stroke-linejoin="round"/>`;
+      return `<rect x="68" y="51" width="14" height="6" rx="3" transform="rotate(-35 75 54)" fill="#ff8fc4" stroke="#8a72ad" stroke-width="1.5"/>
               ${star(80, 45, 8, "#ffa6cf")}
-              <path d="M124 50 L114 44 L114 56Z M124 50 L134 44 L134 56Z" fill="#c79bf2" stroke="#3b1d5c" stroke-width="1.8" stroke-linejoin="round"/>
-              <circle cx="124" cy="50" r="3" fill="#c79bf2" stroke="#3b1d5c" stroke-width="1.5"/>`;
+              <path d="M124 50 L114 44 L114 56Z M124 50 L134 44 L134 56Z" fill="#c79bf2" stroke="#8a72ad" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle cx="124" cy="50" r="3" fill="#c79bf2" stroke="#8a72ad" stroke-width="1.5"/>`;
     }
     default:
       return "";
@@ -502,14 +512,14 @@ let dollUid = 0;
 
 function drawWings(name) {
   if (name !== "Fairy wings") return "";
-  return [1, -1].map(d => `<g transform="translate(100 0) scale(${d} 1) translate(-100 0)"><path d="M108 130 Q150 70 176 98 Q188 128 116 152Z" fill="#cdeeff" stroke="#3b1d5c" stroke-width="2"/><path d="M114 154 Q180 156 166 188 Q146 206 110 166Z" fill="#f3d4ff" stroke="#3b1d5c" stroke-width="2"/><path d="M122 140 L164 104 M124 162 L156 180" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>`).join("");
+  return [1, -1].map(d => `<g transform="translate(100 0) scale(${d} 1) translate(-100 0)"><path d="M108 130 Q150 70 176 98 Q188 128 116 152Z" fill="#cdeeff" stroke="#8a72ad" stroke-width="2"/><path d="M114 154 Q180 156 166 188 Q146 206 110 166Z" fill="#f3d4ff" stroke="#8a72ad" stroke-width="2"/><path d="M122 140 L164 104 M124 162 L156 180" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>`).join("");
 }
 
 // Paper cut-outs: the white edge, and the little tabs that clothes and items have.
 const cutFilter = id => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-30" y="-40" width="260" height="390" color-interpolation-filters="sRGB">
   <feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/><feComponentTransfer result="edge"><feFuncA type="linear" slope="18" intercept="-1.2"/></feComponentTransfer>
   <feFlood flood-color="#fff"/><feComposite in2="edge" operator="in" result="paper"/>
-  <feDropShadow in="paper" dx="2" dy="4" stdDeviation="2.5" flood-color="#3b1d5c" flood-opacity=".35" result="card"/>
+  <feDropShadow in="paper" dx="2" dy="4" stdDeviation="2.5" flood-color="#8a72ad" flood-opacity=".3" result="card"/>
   <feMerge><feMergeNode in="card"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 // d is which way the tab sticks out: -1 left, 1 right
 const paperTab = ([x, y, d]) => `<g transform="translate(${x} ${y}) scale(${d} 1)"><path d="M-6 -7 H9 Q13 -7 13 -3 V3 Q13 7 9 7 H-6Z" fill="#fff" stroke="#8f77c4" stroke-width="1.3"/><path d="M4 -7 V7" stroke="#8f77c4" stroke-width="1" stroke-dasharray="2 2"/></g>`;
@@ -525,7 +535,7 @@ const PIECES = {
 };
 function itemPiece(item, color) {
   const piece = PIECES[item], u = ++dollUid;
-  const ln = `stroke="#3b1d5c" stroke-width="2" stroke-linejoin="round"`;
+  const ln = `stroke="#8a72ad" stroke-width="2" stroke-linejoin="round"`;
   const art = drawWings(item) || (HATS.includes(item) ? drawHat(item) : drawHeld(item, color, ln));
   if (!piece) return `<svg viewBox="0 0 200 320">${art}</svg>`;
   return inkOutlines(`<svg viewBox="${piece.box}" role="img" aria-label="${esc(item)}"><defs>${cutFilter("cut" + u)}</defs>
@@ -599,7 +609,7 @@ function drawHairBack(style, c, ln) {
 
 // What she is holding. Each item is a little drawing near her right hand (146, 180).
 function drawHeld(name, c, ln) {
-  const ink = `stroke="#3b1d5c"`;
+  const ink = `stroke="#8a72ad"`;
   switch (name) {
     case "Handbag":
       return `<path d="M135 200 Q146 170 157 200" fill="none" ${ink} stroke-width="3.5" stroke-linecap="round"/>
@@ -630,7 +640,7 @@ function drawHeld(name, c, ln) {
       return `<ellipse cx="152" cy="205" rx="14" ry="13" fill="#d9a066" ${ln}/>
               <circle cx="150" cy="186" r="12" fill="#d9a066" ${ln}/>
               <ellipse cx="139" cy="187" rx="5" ry="10" transform="rotate(20 139 187)" fill="#8a5a2b" ${ln}/><ellipse cx="161" cy="187" rx="5" ry="10" transform="rotate(-20 161 187)" fill="#8a5a2b" ${ln}/>
-              <circle cx="146" cy="184" r="1.8" fill="#24140c"/><circle cx="154" cy="184" r="1.8" fill="#24140c"/><ellipse cx="150" cy="190" rx="3" ry="2.2" fill="#24140c"/>
+              <circle cx="146" cy="184" r="1.8" fill="#4a2e26"/><circle cx="154" cy="184" r="1.8" fill="#4a2e26"/><ellipse cx="150" cy="190" rx="3" ry="2.2" fill="#4a2e26"/>
               <path d="M148 194 Q150 199 152 194Z" fill="#ff6fa5"/>`;
     case "Ice cream":
       return `<path d="M138 178 L154 178 L146 206Z" fill="#e8b86a" ${ln} stroke-width="2.5"/>
@@ -640,7 +650,7 @@ function drawHeld(name, c, ln) {
       return `<circle cx="139" cy="189" r="4" fill="${c}" ${ln} stroke-width="2"/><circle cx="153" cy="189" r="4" fill="${c}" ${ln} stroke-width="2"/>
               <ellipse cx="146" cy="213" rx="10" ry="12" fill="${c}" ${ln} stroke-width="2.5"/>
               <circle cx="146" cy="196" r="9" fill="${c}" ${ln} stroke-width="2.5"/>
-              <circle cx="143" cy="195" r="1.4" fill="#3b2a4a"/><circle cx="149" cy="195" r="1.4" fill="#3b2a4a"/>
+              <circle cx="143" cy="195" r="1.4" fill="#7d5674"/><circle cx="149" cy="195" r="1.4" fill="#7d5674"/>
               <ellipse cx="146" cy="199" rx="3" ry="2" fill="#f2d3b0"/>`;
     default:
       return "";
@@ -679,7 +689,7 @@ const BODY_SHAPES = {
 
 // Mix a color toward white (amount above 0) or toward a deep plum (below 0).
 function tint(hex, amount) {
-  const to = amount > 0 ? [255, 255, 255] : [45, 15, 70], t = Math.abs(amount);
+  const to = amount > 0 ? [255, 255, 255] : [112, 88, 148], t = Math.abs(amount);
   const n = parseInt(hex.slice(1), 16);
   return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((c, i) => Math.round(c + (to[i] - c) * t).toString(16).padStart(2, "0")).join("");
 }
@@ -688,9 +698,9 @@ function tint(hex, amount) {
 function inkOutlines(svg) {
   return svg.replace(/<(?:path|rect|circle|ellipse|polygon)\b[^>]*>/g, tag => {
     const m = tag.match(/ fill="#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})"/);
-    if (!m || !tag.includes('stroke="#3b1d5c"')) return tag;
+    if (!m || !tag.includes('stroke="#8a72ad"')) return tag;
     const hex = "#" + (m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1]).toLowerCase();
-    return tag.replace('stroke="#3b1d5c"', `stroke="${tint(hex, -.45)}"`);
+    return tag.replace('stroke="#8a72ad"', `stroke="${tint(hex, -.45)}"`);
   });
 }
 
@@ -702,7 +712,7 @@ function doll(o, zoom, bare) {
   const shape = STYLES[o.style], sleeves = TOP_STYLES[o.sleeves], pat = PATTERNS[o.pattern];
   const mat = MATERIALS[o.material], neck = NECKLINES[o.neckline], len = LENGTHS[o.length];
   const B = BODY_SHAPES[BODIES[o.body]] || BODY_SHAPES.Woman;
-  const ln = `stroke="#3b1d5c" stroke-width="2" stroke-linejoin="round"`;
+  const ln = `stroke="#8a72ad" stroke-width="2" stroke-linejoin="round"`;
 
   // The body is stretched around the feet; the head is un-stretched around the neck.
   const bodyT = `translate(100 310) scale(${B.sx} ${B.sy}) translate(-100 -310)`;
@@ -747,7 +757,7 @@ function doll(o, zoom, bare) {
     || (jacket ? [.36, 19, 16] : null);
   const sleevePath = side => cut ? tube(along(side, sleeves === "Off-shoulder" ? .14 : 0), cut[1], along(side, cut[0]), cut[2]) : "";
   const puff = sleeves === "Puff sleeves";
-  const ink = isLight(top) ? "#3b1d5c" : "#ffffff";
+  const ink = isLight(top) ? "#8a72ad" : "#ffffff";
 
   // pattern and fabric go over the shirt, clipped to its shape
   const overlay = id => {
@@ -817,14 +827,14 @@ function doll(o, zoom, bare) {
   const coat = jacket
     ? half("M70 110 Q80 115 89 116 L93 164 L69 164 L69 150Z") + half("M130 110 Q120 115 111 116 L107 164 L131 164 L131 150Z") +
       `<path d="M86 114 L93 130 L76 119Z M114 114 L107 130 L124 119Z" fill="${jc}" ${ln} stroke-width="2.5"/>
-       <path d="M73 139 h13 M114 139 h13" stroke="#3b1d5c" stroke-width="2" stroke-linecap="round"/>
+       <path d="M73 139 h13 M114 139 h13" stroke="#8a72ad" stroke-width="2" stroke-linecap="round"/>
        <circle cx="89" cy="146" r="2" fill="#fff"/><circle cx="111" cy="146" r="2" fill="#fff"/>`
     : "";
   const bow = ruffle
     ? `<path d="M100 179 L86 172 L86 187Z M100 179 L114 172 L114 187Z M97 182 L91 200 L99 197Z M103 182 L109 200 L101 197Z" fill="${bot}" ${ln} stroke-width="2"/><circle cx="100" cy="179" r="4" fill="${bot}" ${ln} stroke-width="2"/>`
     : "";
   const bag = BAGS[o.bag] === "Heart bag"
-    ? `<path d="M80 113 L133 196" stroke="#3b1d5c" stroke-width="6" stroke-linecap="round"/><path d="M80 113 L133 196" stroke="${o.bagColor}" stroke-width="3" stroke-linecap="round"/>
+    ? `<path d="M80 113 L133 196" stroke="#8a72ad" stroke-width="6" stroke-linecap="round"/><path d="M80 113 L133 196" stroke="${o.bagColor}" stroke-width="3" stroke-linecap="round"/>
        <path d="M134 224 C106 206 116 184 134 196 C152 184 162 206 134 224Z" fill="${o.bagColor}" ${ln}/>`
     : "";
 
@@ -837,26 +847,33 @@ function doll(o, zoom, bare) {
   const cheeks = `<ellipse cx="82" cy="80" rx="${blush ? 9 : 7}" ry="${blush ? 6.5 : 5}" fill="url(#bl${u})"/><ellipse cx="118" cy="80" rx="${blush ? 9 : 7}" ry="${blush ? 6.5 : 5}" fill="url(#bl${u})"/>`;
   const lids = shadow
     ? `<ellipse cx="88" cy="64.5" rx="9.5" ry="5.5" fill="url(#ls${u})"/><ellipse cx="112" cy="64.5" rx="9.5" ry="5.5" fill="url(#ls${u})"/>` : "";
-  const iris = x => `<ellipse cx="${x}" cy="72" rx="6" ry="6.8" fill="#fff"/><ellipse cx="${x}" cy="72.6" rx="5" ry="6" fill="#4a2616"/><ellipse cx="${x}" cy="74.4" rx="3.6" ry="3.6" fill="#8a4f28"/><circle cx="${x}" cy="72.4" r="2.6" fill="#1c0e08"/>
+  const iris = x => `<ellipse cx="${x}" cy="72" rx="6" ry="6.8" fill="#fff"/><ellipse cx="${x}" cy="72.6" rx="5" ry="6" fill="#6e432c"/><ellipse cx="${x}" cy="74.4" rx="3.6" ry="3.6" fill="#8a4f28"/><circle cx="${x}" cy="72.4" r="2.6" fill="#4a2a1c"/>
     <circle cx="${x + 2}" cy="69.6" r="2.1" fill="#fff"/><circle cx="${x - 2}" cy="75" r="1" fill="#fff"/>`;
   const eyes = `${iris(88)}${iris(112)}
-    <path d="M81.5 69 Q87 62.5 94 68 M106 68 Q113 62.5 118.5 69${BODIES[o.body] === "Man" ? "" : " M82.5 68 L79.5 65.5 M117.5 68 L120.5 65.5"}" fill="none" stroke="#2c1810" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M81.5 69 Q87 62.5 94 68 M106 68 Q113 62.5 118.5 69${BODIES[o.body] === "Man" ? "" : " M82.5 68 L79.5 65.5 M117.5 68 L120.5 65.5"}" fill="none" stroke="#6b4a42" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M98.5 79 Q100 80.6 101.8 79" fill="none" stroke="${tint(skin, -.3)}" stroke-width="1.6" stroke-linecap="round"/>`;
   const brows = `<path d="M82 61 Q88 57.5 94 60.5 M106 60.5 Q112 57.5 118 61" fill="none" stroke="#5a3a2a" stroke-width="2.2" stroke-linecap="round"/>`;
   const mouth = lip
     ? `<path d="M92 81.5 Q100 91.5 108 81.5 Q100 86 92 81.5Z" fill="${lip}"/>`
-    : `<path d="M91 81 Q100 94 109 81Z" fill="#c2485f" stroke="#3b2a4a" stroke-width="2" stroke-linejoin="round"/><path d="M93.5 82.2 L106.5 82.2 Q100 87 93.5 82.2Z" fill="#fff"/>`;
+    : `<path d="M91 81 Q100 94 109 81Z" fill="#c2485f" stroke="#7d5674" stroke-width="2" stroke-linejoin="round"/><path d="M93.5 82.2 L106.5 82.2 Q100 87 93.5 82.2Z" fill="#fff"/>`;
 
   if (bare) {
+    // bare = true draws every piece of clothing; a part name draws just that one
+    const want = part => bare === true || bare === part;
     const hem = { "Pants": [32, 200], "Skirt": [48, 232], "Dress": [53, 240], "Ruffle dress": [53, 232] }[shape];
-    const tabs = [[72, 122, -1], [128, 122, 1], [100 - hem[0], hem[1], -1], [100 + hem[0], hem[1], 1]];
+    const tabs = bare !== true ? [] : [[72, 122, -1], [128, 122, 1], [100 - hem[0], hem[1], -1], [100 + hem[0], hem[1], 1]];
+    const waist = shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : "";
+    const pants = shape === "Pants" ? `<rect x="70" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/><rect x="101" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/>` : "";
     return inkOutlines(`<svg viewBox="0 0 200 320" role="img" aria-label="Clothes"><defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cutFilter("cut" + u)}
       <clipPath id="cb${u}"><path d="${garment}"/></clipPath>${armClip(0)}${armClip(1)}</defs>
-      <g filter="url(#cut${u})"><g transform="${bodyT}">${tabs.map(paperTab).join("")}
-        ${legL}${legR}${shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : ""}${skirt}
-        <path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckAbove}${bow}${coat}${sleeve(0)}${sleeve(1)}${holding()}${bag}
-        <g transform="${headT}">${drawHat(HATS[o.hat])}</g>
-      </g></g></svg>`);
+      <g filter="url(#cut${u})"><g transform="${bodyT}"><g class="art">${tabs.map(paperTab).join("")}
+        ${want("wings") ? drawWings(WINGS[o.wings]) : ""}
+        ${want("bottom") ? pants + waist + skirt : ""}${want("shoes") ? foot(85) + foot(115) : ""}
+        ${want("top") ? `<path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckAbove}` : ""}
+        ${want("bottom") ? bow : ""}${want("jacket") ? coat : ""}${want("top") || (bare === "jacket" && jacket) ? sleeve(0) + sleeve(1) : ""}
+        ${want("held") ? drawHeld(HELD[o.held], o.heldColor, ln) : ""}${want("bag") ? bag : ""}
+        ${want("hat") ? `<g transform="${headT}">${drawHat(HATS[o.hat])}</g>` : ""}
+      </g></g></g></svg>`);
   }
 
   // ---- zoomed view: find where the face ended up after stretching ----
@@ -872,7 +889,7 @@ function doll(o, zoom, bare) {
     <defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cheekDef}${lidDef}${cutFilter("cut" + u)}<clipPath id="hd${u}"><circle cx="100" cy="68" r="30"/></clipPath>
       <clipPath id="cb${u}"><path d="${garment}"/></clipPath>${armClip(0)}${armClip(1)}</defs>
     <path d="M${100 - 48 * B.sx} 316 L${100 - 34 * B.sx} 301 H${100 + 34 * B.sx} L${100 + 48 * B.sx} 316Z" fill="#d9b184" stroke="#9c764c" stroke-width="1.5" stroke-linejoin="round"/>
-    <g class="fig"><g filter="url(#cut${u})"><g transform="${bodyT}">
+    <g class="fig"><g filter="url(#cut${u})"><g class="wear" transform="${bodyT}">
     <g transform="${headT}">${drawHairBack(HAIR_STYLES[o.hairStyle], hair, ln)}</g>
     ${drawWings(WINGS[o.wings])}
     ${legL}${legR}${shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : ""}${skirt}
@@ -880,7 +897,7 @@ function doll(o, zoom, bare) {
     <path d="${torso}" fill="${skin}" ${ln}/>
     <path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckBelow}
     ${bow}${coat}${sleeve(0)}${sleeve(1)}${holding()}
-    <g transform="${headT}">
+    <g class="face" transform="${headT}">
       <path d="M92 92 V110 Q100 117 108 110 V92Z" fill="${skin}" ${ln}/>${neckAbove}
       <circle cx="100" cy="68" r="31" fill="${skin}" ${ln}/>
       ${(() => {
@@ -909,6 +926,7 @@ function doll(o, zoom, bare) {
 function stopTimer() { if (ticker) { clearInterval(ticker); ticker = null; } }
 // Every screen starts here: stop the clock and clear the layout class (the dress-up screen sets its own).
 function enterScreen(cls) {
+  document.querySelectorAll(".ghost").forEach(x => x.remove());
   stopTimer(); app.className = cls || "";
   // Add one step to the browser's history, so its Back button returns to the main menu.
   if (cls !== "start" && !history.state?.away) history.pushState({ away: true }, "");
@@ -1125,7 +1143,7 @@ function passScreen(next) {
     <div class="top">${MENU_BUTTON}</div>
     <div class="center">
       <h2>Pass the screen to</h2>
-      <h1 style="color:var(--pink)">${esc(G.names[next])}</h1>
+      <h1 style="color:#c9578b">${esc(G.names[next])}</h1>
       <p style="font-size:18px;margin:0">No peeking at the other outfit!</p>
       <button class="btn sun" id="ready">I'm ready</button>
     </div>`;
@@ -1134,6 +1152,81 @@ function passScreen(next) {
 }
 
 // studio = true is the Design Studio: one doll, no timer, save clothes to the closet.
+// Which menus show paper pieces, and which part of the drawing each one is.
+const PIECE_PARTS = { sleeves: "top", style: "bottom", shoeStyle: "shoes", jacket: "jacket", bag: "bag", wings: "wings", hat: "hat", held: "held" };
+
+// A small cut-out of one choice, in the colors she has on now.
+function pieceArt(o, key, i) {
+  const look = { ...o, body: 0, hat: 0, held: 0, wings: 0, bag: 0, jacket: 0, pattern: key === "sleeves" ? o.pattern : 0, [key]: i };
+  return doll(look, false, PIECE_PARTS[key]);
+}
+// Zoom each cut-out to fit what's drawn, and give it a tab on each side.
+function fitPieces(root) {
+  root.querySelectorAll(".piece svg").forEach(svg => {
+    const art = svg.querySelector(".art"), b = art.getBBox();
+    if (!b.width) return;
+    const y = b.y + b.height * .45;
+    art.insertAdjacentHTML("afterbegin", paperTab([b.x + 4, y, -1]) + paperTab([b.x + b.width - 4, y, 1]));
+    svg.setAttribute("viewBox", `${b.x - 18} ${b.y - 10} ${b.width + 36} ${b.height + 22}`);
+  });
+}
+
+// Tabs that appear on a piece as it goes on, then fold back behind it.
+function foldTabs(box, o, key) {
+  const shape = STYLES[o.style];
+  const half = { "Pants": 30, "Skirt": 45, "Dress": 50, "Ruffle dress": 50 }[shape];
+  const y = shape === "Pants" ? 200 : 232;
+  const spots = {
+    sleeves: [[70, 124], [130, 124]], jacket: [[70, 150], [130, 150]], style: [[100 - half, y], [100 + half, y]],
+    shoeStyle: [[68, 298], [132, 298]], hat: [[78, 44], [122, 44]], held: [[136, 194], [156, 194]],
+    bag: [[118, 212], [150, 212]], wings: [[36, 110], [164, 110]],
+  }[key];
+  const group = box.querySelector(key === "hat" ? ".face" : ".wear");
+  if (!spots || !group) return;
+  group.insertAdjacentHTML("beforeend", spots.map(([x, sy], i) =>
+    `<g class="folding">${paperTab([x, sy, i ? 1 : -1]).replace("<path", '<g class="flap"><path').replace(/<\/g>$/, "</g></g>")}</g>`).join(""));
+  setTimeout(() => box.querySelectorAll(".folding").forEach(x => x.remove()), 1100);
+}
+
+// Drag a piece onto the doll, or just tap it.
+function makeDraggable(button, target, wear) {
+  let dragged = false;
+  button.addEventListener("pointerdown", down => {
+    let ghost = null;
+    dragged = false;
+    const over = e => {
+      const r = target.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    };
+    // listen on the whole window, so a fast finger or mouse can't slip off the piece
+    const move = e => {
+      if (e.pointerId !== down.pointerId) return;
+      if (!ghost) {
+        if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 10) return;
+        dragged = true;
+        ghost = document.createElement("div");
+        ghost.className = "ghost"; ghost.innerHTML = button.querySelector("svg").outerHTML;
+        document.body.appendChild(ghost);
+      }
+      ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px";
+      target.classList.toggle("over", over(e));
+    };
+    const end = e => {
+      if (e.pointerId !== down.pointerId) return;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      if (!ghost) return;
+      ghost.remove(); target.classList.remove("over");
+      if (e.type === "pointerup" && button.isConnected && over(e)) wear();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  });
+  button.addEventListener("click", () => { if (!dragged) wear(); dragged = false; });
+}
+
 function dressScreen(p, studio) {
   enterScreen();
   app.className = "dress";
@@ -1220,15 +1313,27 @@ function dressScreen(p, studio) {
     const c = cats[tab];
     if (c.kind === "color") return drawPicker(c);
     if (c.kind === "closet") return drawCloset();
-    optsEl.innerHTML = c.list.map((name, i) =>
-      `<button class="pill" aria-pressed="${o[c.key] === i}" data-i="${i}">${owns(me, name) ? "" : "🔒 "}${esc(name)}</button>`).join("");
-    optsEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-      if (!owns(me, c.list[Number(b.dataset.i)])) return flash("Get it in the Shop!");
-      if (c.key === "body") changeBody(o, Number(b.dataset.i));
-      else o[c.key] = Number(b.dataset.i);
-      drawDoll();
-      optsEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-    }));
+    const part = PIECE_PARTS[c.key];
+    optsEl.innerHTML = c.list.map((name, i) => {
+      const lock = owns(me, name) ? "" : "🔒 ";
+      return part && !["None", "Nothing"].includes(name)
+        ? `<button class="piece" aria-pressed="${o[c.key] === i}" data-i="${i}">${pieceArt(o, c.key, i)}<span>${lock}${esc(name)}</span></button>`
+        : `<button class="pill" aria-pressed="${o[c.key] === i}" data-i="${i}">${lock}${esc(name)}</button>`;
+    }).join("");
+    fitPieces(optsEl);
+    optsEl.querySelectorAll("button").forEach(b => {
+      const i = Number(b.dataset.i);
+      const wear = () => {
+        if (!owns(me, c.list[i])) return flash("Get it in the Shop!");
+        if (c.key === "body") changeBody(o, i);
+        else o[c.key] = i;
+        drawDoll();
+        if (b.classList.contains("piece")) foldTabs(dollbox, o, c.key);
+        optsEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      };
+      if (b.classList.contains("piece")) makeDraggable(b, dollbox, wear);
+      else b.addEventListener("click", wear);
+    });
   }
 
   // The color wheel: turn around the wheel for the color, move toward the middle for paler,
