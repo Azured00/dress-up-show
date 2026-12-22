@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lily's Dress Up Show</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dress Up Show">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#efe3ff">
+<style>@font-face{font-family:'Baloo 2';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}</style>
+<style>
+/* Plan: one bright world, single theme. Sticker-sheet pink and sunshine on lilac, chunky outlines.
+   Layout: one screen at a time, doll in the middle, big thumb-sized controls underneath. */
+:root{
+  --ink:#3b1d5c; --bg:#efe3ff; --card:#ffffff; --pink:#ff4fa0; --sun:#ffcf3f; --mint:#5fe0c0;
+  --soft:#d9c3f5;
+  --display:'Baloo 2','Trebuchet MS',sans-serif; --body:'Nunito','Trebuchet MS',sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+#app{height:100%;max-width:520px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+h1,h2{font-family:var(--display);font-weight:800;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(40px,12vw,60px)}
+h2{font-size:28px}
+.btn{background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 20px;font-family:var(--display);font-weight:800;font-size:22px;box-shadow:0 5px 0 var(--ink);cursor:pointer;min-height:56px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{background:var(--soft);color:#8b6fb0;box-shadow:0 5px 0 #a98fd0;border-color:#a98fd0;cursor:default}
+.btn:focus-visible,.sw:focus-visible,.pill:focus-visible,.tab:focus-visible,.star:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.btn.sun{background:var(--sun);color:var(--ink)}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px 16px}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;flex:1}
+label{display:flex;flex-direction:column;gap:4px;font-size:16px;text-align:left}
+input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:22px;font-weight:800;background:#fff;width:100%}
+.names{display:flex;flex-direction:column;gap:10px;width:100%}
+</style>
+<style>
+/* Spell Lab */
+#app.lab{display:flex}
+.labtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.labtop h2{flex:1;min-width:120px}
+.labwho{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:800}
+.labwho .pill{min-height:40px;padding:2px 12px;font-size:16px}
+.labmods{display:flex;gap:8px}
+.labmods .pill{flex:1;min-height:56px;font-size:16px;line-height:1.1;padding:4px 6px}
+.labmods .pill small{display:block;font-family:var(--body);font-size:12px}
+.labmods .pill:disabled{background:var(--soft);color:#8b6fb0;border-color:#a98fd0;cursor:default}
+.labstage{flex:1;min-height:200px;display:flex;justify-content:center;align-items:center;border:3px solid var(--ink);border-radius:22px;padding:8px;perspective:700px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#fff6c9 0%,rgba(255,246,201,0) 60%),repeating-linear-gradient(90deg,#c9a8f5 0 28px,#b88ef0 28px 56px)}
+#labdoll{height:100%;display:flex;justify-content:center;align-items:center}
+#labdoll svg{height:100%;max-height:360px}
+.labcard{display:flex;flex-direction:column;gap:10px}
+.labcard h3{font-family:var(--display);font-weight:800;font-size:22px;margin:0}
+.labcard p{margin:0;font-size:16px;line-height:1.3}
+.code{background:#2b1850;color:#fff;border-radius:16px;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:700;line-height:2.1;overflow-x:auto;white-space:nowrap}
+.code .ln{color:#8f77c4;margin-right:12px;font-size:15px}
+.code input[type=text].blank{width:auto;display:inline-block;border:3px dashed var(--sun);background:#4a2b86;color:var(--sun);border-radius:10px;padding:0 6px;font:inherit;line-height:1.5;text-align:center}
+.code input[type=text].blank:focus{border-style:solid;outline:none;background:#5d37a8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips .lbl{font-size:14px;font-weight:800}
+.chips .pill{min-height:44px;padding:4px 14px}
+.labmsg{min-height:44px;border-radius:14px;padding:8px 12px;font-size:16px;font-weight:800;background:#fff;border:3px solid var(--ink)}
+.labmsg.ok{background:var(--mint)}
+.labmsg.err{background:#ffe1ec}
+@media (min-width:760px){
+  #app.lab{max-width:1100px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;gap:12px 20px}
+  #app.lab .labtop{grid-column:1 / 3}
+  #app.lab .labstage{grid-column:1;grid-row:2 / 5;min-height:0}
+  #app.lab .labmods{grid-column:2;grid-row:2}
+  #app.lab .labcard{grid-column:2;grid-row:3 / 5;align-self:start}
+  .code{font-size:24px}
+  #labdoll svg{max-height:680px}
+}
+</style>
+<div id="app"></div>
+
+<style>
+.top{display:flex;align-items:center;gap:10px}
+.theme{flex:1;background:var(--sun);border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1}
+.theme small{display:block;font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.timer{flex:none;width:68px;height:68px;border-radius:50%;background:var(--pink);color:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:24px}
+.timer.low{background:#e0243f}
+.dollbox{position:relative;cursor:pointer;flex:1;min-height:150px;display:flex;justify-content:center;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:6px}
+.dollbox svg{height:100%;max-height:340px}
+.plus{flex:none;background:var(--mint);border:3px solid var(--ink);border-radius:14px;padding:6px 10px;font-family:var(--display);font-weight:800;font-size:16px;cursor:pointer;min-height:44px}
+.plus:active{transform:translateY(2px)}
+.groups .tab{background:var(--sun);font-size:19px}
+.groups .tab[aria-selected=true]{background:var(--ink);color:#fff}
+.subs .tab{font-size:16px;padding:3px 12px;border-width:2px}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn.mint{background:var(--mint);color:var(--ink)}
+.btn.small{min-height:44px;padding:6px 14px;font-size:18px}
+.savebar,.saverow{display:flex;gap:10px;align-items:center}
+.savebar input,.saverow input{flex:1;min-width:0;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:18px;font-weight:800;background:#fff;height:52px}
+.closet{display:flex;flex-direction:column;gap:8px;width:100%}
+.cards{display:flex;gap:10px;overflow-x:auto;padding:12px 8px 8px}
+.empty{margin:0;font-size:16px}
+.ccard{position:relative;flex:none;width:92px}
+.cwear{width:100%;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 2px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:13px}
+.cwear svg{height:100px}
+.cwear span{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdel{position:absolute;top:-6px;right:-6px;min-width:28px;height:28px;border-radius:14px;border:2px solid var(--ink);background:var(--soft);font-weight:800;font-size:16px;line-height:1;padding:0 6px;cursor:pointer}
+.cdel.armed{background:#e0243f;color:#fff;font-size:13px}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-family:var(--display);font-weight:800;font-size:18px;z-index:10;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.tlabel{font-family:var(--display);font-weight:800;font-size:20px;margin-bottom:8px}
+.timechoices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.timechoices .pill{min-height:44px;padding:4px 14px}
+.pts{font-size:15px;font-weight:800;color:var(--pink);text-align:left;margin:-4px 0 4px}
+.res .gain{font-family:var(--display);font-weight:800;font-size:22px;color:var(--pink)}
+.res .why{font-size:12px;line-height:1.2}
+.res .tot{font-weight:800;font-size:16px}
+.twinkle{animation:twinkle 1.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.tab{flex:none;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.opts{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 8px;min-height:144px;align-items:flex-start}
+.picker{display:flex;gap:14px;align-items:center;width:100%}
+.wheelwrap{position:relative;width:132px;height:132px;flex:none;touch-action:none}
+.wheel{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid var(--ink);cursor:crosshair;
+  background:radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)}
+.dim{position:absolute;inset:0;background:#000;pointer-events:none}
+.marker{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--ink);pointer-events:none}
+.pside{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.swgrid{display:flex;flex-wrap:wrap;gap:6px}
+.swgrid .sw{width:30px;height:30px;border-width:2px}
+.swgrid .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--sun),0 0 0 4px var(--ink)}
+.vlabel{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:800}
+.vlabel input{width:100%;accent-color:var(--pink);height:28px}
+.pside .pill{min-height:40px;padding:4px 12px;font-size:16px}
+.sw{flex:none;width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0}
+.sw.none-old{background:linear-gradient(135deg,#fff 43%,#e0243f 43% 57%,#fff 57%)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--sun),0 0 0 7px var(--ink)}
+.pill{flex:none;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 16px;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer;min-height:48px}
+.pill[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--ink)}
+</style>
+
+<style>
+.stage{flex:1;min-height:200px;display:flex;justify-content:center;border:3px solid var(--ink);border-radius:22px;padding:8px;background:
+  radial-gradient(ellipse at 50% 0%,#fff6c9 0%,rgba(255,246,201,0) 60%),
+  repeating-linear-gradient(90deg,#ff8cc4 0 28px,#ff6ab2 28px 56px)}
+.stage{overflow:hidden}
+.stage svg{height:100%;max-height:360px;transform-origin:50% 100%;animation:strut 7s linear infinite}
+@keyframes strut{
+  0%{opacity:0;transform:translateY(-40px) scale(.4)}
+  8%{opacity:1}
+  75%,92%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(0) scale(1)}
+}
+.hint{position:absolute;left:10px;bottom:8px;background:var(--sun);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:800}
+/* walking: legs and arms swing, body bobs */
+.legL,.legR,.armL,.armR{transform-box:view-box}
+.legL{transform-origin:85px 186px}.legR{transform-origin:115px 186px}
+.armL{transform-origin:74px 114px}.armR{transform-origin:126px 114px}
+.walking .legL,.walking .armR{animation:swing var(--walk,.8s) ease-in-out infinite}
+.walking .legR,.walking .armL{animation:swing var(--walk,.8s) ease-in-out calc(var(--walk,.8s) / -2) infinite}
+.walking .armL,.walking .armR{animation-name:swingArm}
+@keyframes swing{0%,100%{transform:rotate(15deg)}50%{transform:rotate(-15deg)}}
+@keyframes swingArm{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
+.walking .fig{animation:bob calc(var(--walk,.8s) / 2) ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.stars{display:flex;justify-content:center;gap:4px}
+.star{background:none;border:0;font-size:56px;line-height:1;padding:0 2px;color:#cbb6e8;cursor:pointer;min-width:56px;min-height:56px}
+.star.on{color:var(--sun);-webkit-text-stroke:2px var(--ink)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row2>*{min-width:0}
+.res{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.res svg{height:190px}
+.res .nm{font-family:var(--display);font-weight:800;font-size:22px}
+.res .st{font-size:22px;color:var(--sun);-webkit-text-stroke:1.5px var(--ink);white-space:nowrap}
+.res .st .off{color:var(--soft);-webkit-text-stroke:1px #b99be0}
+.res.win .st{color:var(--pink)}
+.res.win{background:var(--sun)}
+.banner{background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px;font-family:var(--display);font-weight:800;font-size:28px;text-align:center}
+</style>
+
+<style>
+/* Bigger screens (iPad): the doll on the left, the choices on the right. */
+@media (min-width:760px){
+  #app{max-width:640px;padding:16px 24px;gap:14px}
+  #app.dress{max-width:1100px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto 1fr auto;column-gap:24px;row-gap:12px}
+  .dress .top{grid-column:1 / -1}
+  .dress .dollbox{grid-column:1;grid-row:2 / 6;min-height:0}
+  .dress .groups{grid-column:2;grid-row:2}
+  .dress .subs{grid-column:2;grid-row:3}
+  .dress .opts{grid-column:2;grid-row:4;min-height:0;align-items:flex-start;overflow-y:auto}
+  .dress #done,.dress .savebar{grid-column:2;grid-row:5}
+  .dress .tabs{flex-wrap:wrap;overflow:visible}
+  .dollbox svg,.stage svg{max-height:640px}
+  .wheelwrap{width:210px;height:210px}
+  .swgrid .sw{width:40px;height:40px}
+  .tab{font-size:20px}.subs .tab{font-size:18px}
+  .pill{font-size:20px;min-height:52px}
+  .cwear svg{height:170px}.ccard{width:124px}.cwear{font-size:15px}
+  .res svg{height:260px}
+}
+</style>
+
+<script>
+/* ============================================================
+   LILY'S PART  -  change things here, then press Run again!
+   Words go inside "quotes". Colors are hex codes like #ff7ab8.
+   Don't delete the commas at the end of each line.
+   ============================================================ */
+
+// 1. The themes. Add your own! Put a new line with a name in quotes.
+const THEMES = [
+  "Beach Day",
+  "Royal Ball",
+  "Pajama Party",
+  "Fairy Garden",
+  "Spooky Night",
+  "Winter Wonderland",
+  "Rainbow Pop",
+  "Pizza Party",
+  "Space Explorer",
+  "Birthday Bash",
+];
+
+// 2. How many seconds to dress up. Try 10 for a super fast round!
+const DRESS_TIME = 60;
+// The time choices on the first screen. 0 means "no timer".
+const TIME_CHOICES = [30, 60, 90, 120, 300, 0];
+
+// 3. Quick-pick colors for tops, bottoms and shoes. (There is also a color wheel
+//    that can make ANY color, so these are just shortcuts.) Add your own!
+const COLORS = [
+  { name: "Pink",   color: "#ff7ab8" },
+  { name: "Red",    color: "#eb4040" },
+  { name: "Orange", color: "#ff9830" },
+  { name: "Yellow", color: "#ffe146" },
+  { name: "Lime",   color: "#96dc46" },
+  { name: "Green",  color: "#32aa64" },
+  { name: "Teal",   color: "#28bebe" },
+  { name: "Sky",    color: "#6ebeff" },
+  { name: "Blue",   color: "#3c64e6" },
+  { name: "Purple", color: "#a064e6" },
+  { name: "White",  color: "#fafafa" },
+  { name: "Black",  color: "#282830" },
+];
+
+// 4. Hair colors.
+const HAIR = [
+  { name: "Brown",  color: "#6b3f26" },
+  { name: "Black",  color: "#2a2230" },
+  { name: "Blonde", color: "#f1c75b" },
+  { name: "Red",    color: "#c4452a" },
+  { name: "Pink",   color: "#ff8fc4" },
+  { name: "Blue",   color: "#4a8ff0" },
+  { name: "Purple", color: "#9a5fe0" },
+];
+
+// 5. The hat names. Each hat is drawn in the drawHat part further down.
+//    Want a new hat? Add its name here, then draw it in drawHat!
+const HATS = ["None", "Crown", "Top Hat", "Halo", "Beanie", "Bow"];
+
+// 6a. The bodies, and skin colors. How each body is drawn is in the doll part below.
+const BODIES = ["Woman", "Man", "Child"];
+const SKIN_TONES = [
+  { name: "Porcelain", color: "#fde3cf" },
+  { name: "Light",     color: "#f6d0ae" },
+  { name: "Tan",       color: "#e9b88f" },
+  { name: "Golden",    color: "#d39a6e" },
+  { name: "Brown",     color: "#b57a50" },
+  { name: "Deep",      color: "#8d5a3a" },
+  { name: "Rich",      color: "#6b422b" },
+  { name: "Espresso",  color: "#4a2c1c" },
+];
+
+// 6. Hairstyles. Each one is drawn in drawHairBack further down.
+const HAIR_STYLES = ["Long", "Bob", "Pixie", "Pigtails", "Ponytail", "Bun", "Curly"];
+
+// 7. Clothes choices. These are drawn in the doll part further down.
+const TOP_STYLES = ["Tee", "Tank", "Long sleeve", "Puff sleeves", "Three-quarter", "Bell sleeves", "Off-shoulder", "Strapless"];
+const PATTERNS   = ["Plain", "Stripes", "Dots", "Hearts", "Stars"];
+const MATERIALS  = ["Cotton", "Denim", "Satin", "Sparkle", "Fuzzy", "Knit", "Leather", "Velvet"];
+const NECKLINES  = ["Round", "V-neck", "Collar", "Turtleneck"];
+const LENGTHS    = ["Regular", "Cropped", "Tunic"];
+const STYLES     = ["Pants", "Skirt", "Dress"];
+
+// 8. Things to hold. Each one is drawn in drawHeld further down.
+const HELD = ["Nothing", "Handbag", "Flower", "Balloon", "Magic wand", "Umbrella", "Ice cream", "Teddy bear"];
+
+// 9. Makeup! The first one in each list is "no makeup", so keep it first.
+const LIPS = [
+  { name: "None",   color: null },
+  { name: "Rose",   color: "#ff5f8f" },
+  { name: "Red",    color: "#d9203c" },
+  { name: "Coral",  color: "#ff8a6b" },
+  { name: "Berry",  color: "#a3246b" },
+  { name: "Pink",   color: "#ffa6cf" },
+];
+const EYESHADOW = [
+  { name: "None",     color: null },
+  { name: "Purple",   color: "#b47be8" },
+  { name: "Blue",     color: "#5aa8ff" },
+  { name: "Pink",     color: "#ff8fc4" },
+  { name: "Gold",     color: "#f2c230" },
+  { name: "Green",    color: "#5fd08c" },
+  { name: "Teal",     color: "#2fc4c4" },
+];
+const BLUSH = [
+  { name: "None",     color: null },
+  { name: "Peach",    color: "#ff9a7a" },
+  { name: "Pink",     color: "#ff6fa5" },
+  { name: "Rose",     color: "#e8527f" },
+  { name: "Lavender", color: "#c79bf2" },
+];
+
+// 10. Points! Everyone earns points every round. They are saved on this device.
+const POINTS = {
+  play: 10,      // for finishing a round
+  perStar: 10,   // for each star the other player gives
+  win: 25,       // bonus for winning
+  tie: 10,       // bonus when it's a tie
+};
+
+// 11. Prizes! Add one line for each prize and how many points it costs.
+//     Example:  { points: 100, name: "Pick the movie" },
+const PRIZES = [
+];
+
+// 12. Spell Lab! These are the color words a spell understands.
+//     Add a new word and it works in a spell right away. Try adding   mint: "#7fffd4",
+const SPELL_COLORS = {
+  pink: "#ff7ab8", red: "#eb4040", orange: "#ff9830", gold: "#ffcf3f", yellow: "#ffe146",
+  green: "#32aa64", teal: "#28bebe", blue: "#3c64e6", purple: "#a064e6",
+  white: "#fafafa", black: "#282830", brown: "#6b3f26",
+};
+// Points for finishing a Spell Lab lesson for the first time.
+const LAB_POINTS = 20;
+
+/* ============== END OF LILY'S PART ============== */
+
+
+const app = document.getElementById("app");
+
+let G = { names: ["Lily", "Player 2"], time: DRESS_TIME, outfits: [], theme: "", ratings: [null, null] };
+let ticker = null;
+
+function defaultOutfit() {
+  const pick = i => COLORS[Math.min(i, COLORS.length - 1)].color;
+  return {
+    body: 0, skin: SKIN_TONES[1].color,
+    hairStyle: 0, hair: HAIR[0].color,
+    top: pick(0), pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
+    bottom: pick(8), style: 0, shoes: pick(11),
+    hat: 0, held: 0, heldColor: pick(0), lips: null, eyes: null, blush: null,
+  };
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+/* ---------- Drawing the doll ---------- */
+
+// Each hat is a little drawing. The head's top edge is around y = 38.
+function drawHat(name) {
+  switch (name) {
+    case "Crown":
+      return `<path d="M74 40 L76 14 L88 28 L100 10 L112 28 L124 14 L126 40Z" fill="#ffc83d" stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="100" cy="30" r="4" fill="#ff4fa0"/>`;
+    case "Top Hat":
+      return `<rect x="78" y="2" width="44" height="34" rx="4" fill="#2a2433" stroke="#3b1d5c" stroke-width="3"/>
+              <rect x="78" y="24" width="44" height="8" fill="#ff4fa0"/>
+              <rect x="64" y="34" width="72" height="9" rx="4.5" fill="#2a2433" stroke="#3b1d5c" stroke-width="3"/>`;
+    case "Halo":
+      return `<ellipse cx="100" cy="16" rx="28" ry="7" fill="none" stroke="#ffd84d" stroke-width="7"/>
+              <ellipse cx="100" cy="16" rx="28" ry="7" fill="none" stroke="#3b1d5c" stroke-width="1.5"/>`;
+    case "Beanie":
+      return `<path d="M68 44 Q70 6 100 6 Q130 6 132 44Z" fill="#7ad0ff" stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"/>
+              <rect x="66" y="38" width="68" height="11" rx="5.5" fill="#4aa8e0" stroke="#3b1d5c" stroke-width="3"/>
+              <circle cx="100" cy="6" r="9" fill="#fff" stroke="#3b1d5c" stroke-width="3"/>`;
+    case "Bow":
+      return `<path d="M100 34 L70 18 L70 50Z M100 34 L130 18 L130 50Z" fill="#ff5fa2" stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="100" cy="34" r="8" fill="#e0357f" stroke="#3b1d5c" stroke-width="3"/>`;
+    default:
+      return "";
+  }
+}
+
+let dollUid = 0;
+
+// ----- colour helpers for the color wheel -----
+function hexToHsv(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  return { h, s: max ? d / max : 0, v: max };
+}
+function hsvToHex({ h, s, v }) {
+  const f = n => {
+    const k = (n + h / 60) % 6;
+    return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+  };
+  const to = x => Math.round(x * 255).toString(16).padStart(2, "0");
+  return "#" + to(f(5)) + to(f(3)) + to(f(1));
+}
+
+function isLight(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 170;
+}
+
+// The little repeating picture for each pattern.
+function patternDef(name, id, ink) {
+  const tile = {
+    "Stripes": `<rect width="12" height="5" fill="${ink}" opacity=".55"/>`,
+    "Dots": `<circle cx="6" cy="6" r="2.6" fill="${ink}" opacity=".6"/>`,
+    "Hearts": `<path d="M6 10 C0 5 3 0 6 4 C9 0 12 5 6 10Z" fill="${ink}" opacity=".65"/>`,
+    "Stars": `<polygon points="6,0.5 7.6,4.4 11.8,4.6 8.5,7.2 9.6,11.3 6,9 2.4,11.3 3.5,7.2 0.2,4.6 4.4,4.4" fill="${ink}" opacity=".7"/>`,
+  }[name];
+  return tile ? `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse">${tile}</pattern>` : "";
+}
+
+// The hair that sits behind the head. Each hairstyle is a little drawing.
+function drawHairBack(style, c, ln) {
+  const cap = `<path d="M64 70 Q64 22 100 22 Q136 22 136 70 L134 86 L66 86Z" fill="${c}" ${ln}/>`;
+  const tie = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#ff4fa0" ${ln}/>`;
+  const puffs = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${ln}/>`).join("") +
+                       pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r - 1.5}" fill="${c}"/>`).join("");
+  switch (style) {
+    case "Bob":
+      return `<path d="M64 70 Q64 22 100 22 Q136 22 136 70 L141 112 Q100 124 59 112Z" fill="${c}" ${ln}/>`;
+    case "Pixie":
+      return cap;
+    case "Pigtails":
+      return `<path d="M66 74 Q36 92 42 138 Q60 132 68 102Z" fill="${c}" ${ln}/><path d="M134 74 Q164 92 158 138 Q140 132 132 102Z" fill="${c}" ${ln}/>${cap}${tie(66, 80)}${tie(134, 80)}`;
+    case "Ponytail":
+      return `<path d="M128 52 Q178 58 166 134 Q146 122 134 86Z" fill="${c}" ${ln}/>${cap}${tie(131, 58)}`;
+    case "Bun":
+      return cap + puffs([[100, 17, 15]]);
+    case "Curly":
+      return puffs([[62, 62, 17], [58, 88, 17], [66, 114, 17], [138, 62, 17], [142, 88, 17], [134, 114, 17], [76, 34, 17], [100, 28, 17], [124, 34, 17]]) + cap;
+    default: // Long
+      return `<path d="M64 70 Q64 22 100 22 Q136 22 136 70 L144 152 Q100 164 56 152Z" fill="${c}" ${ln}/>`;
+  }
+}
+
+// What she is holding. Each item is a little drawing near her right hand (146, 180).
+function drawHeld(name, c, ln) {
+  const ink = `stroke="#3b1d5c"`;
+  switch (name) {
+    case "Handbag":
+      return `<path d="M135 200 Q146 170 157 200" fill="none" ${ink} stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="130" y="198" width="32" height="24" rx="6" fill="${c}" ${ln}/>
+              <circle cx="146" cy="208" r="3" fill="#ffd84d" ${ink} stroke-width="1.5"/>`;
+    case "Flower": {
+      const petals = [[0, -9], [8.5, -3], [5, 7.5], [-5, 7.5], [-8.5, -3]]
+        .map(([x, y]) => `<circle cx="${146 + x}" cy="${130 + y}" r="7" fill="${c}" ${ln} stroke-width="2"/>`).join("");
+      return `<path d="M146 184 Q143 160 146 138" ${ink} stroke="#2f9e5a" stroke-width="4" fill="none" stroke-linecap="round"/>
+              ${petals}<circle cx="146" cy="130" r="5" fill="#ffd84d" ${ink} stroke-width="2"/>`;
+    }
+    case "Balloon":
+      return `<path d="M146 178 Q158 150 152 118" fill="none" ${ink} stroke-width="2"/>
+              <ellipse cx="152" cy="98" rx="15" ry="19" fill="${c}" ${ln}/>
+              <path d="M152 117 L148 124 L156 124Z" fill="${c}" ${ln}/>
+              <ellipse cx="146" cy="90" rx="4" ry="6" fill="#fff" opacity=".5"/>`;
+    case "Magic wand":
+      return `<path d="M146 184 L164 140" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+              <polygon points="166,122 169.5,131 179,131.5 171.5,137.5 174,146.5 166,141.5 158,146.5 160.5,137.5 153,131.5 162.5,131" fill="${c}" ${ln} stroke-width="2.5"/>`;
+    case "Umbrella":
+      return `<path d="M147 184 L160 124" ${ink} stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M134 124 Q160 88 186 124 Q173 117 160 124 Q147 117 134 124Z" fill="${c}" ${ln}/>`;
+    case "Ice cream":
+      return `<path d="M138 178 L154 178 L146 206Z" fill="#e8b86a" ${ln} stroke-width="2.5"/>
+              <circle cx="146" cy="166" r="11" fill="${c}" ${ln} stroke-width="2.5"/>
+              <circle cx="146" cy="155" r="4" fill="#e0243f" ${ink} stroke-width="2"/>`;
+    case "Teddy bear":
+      return `<circle cx="139" cy="189" r="4" fill="${c}" ${ln} stroke-width="2"/><circle cx="153" cy="189" r="4" fill="${c}" ${ln} stroke-width="2"/>
+              <ellipse cx="146" cy="213" rx="10" ry="12" fill="${c}" ${ln} stroke-width="2.5"/>
+              <circle cx="146" cy="196" r="9" fill="${c}" ${ln} stroke-width="2.5"/>
+              <circle cx="143" cy="195" r="1.4" fill="#3b2a4a"/><circle cx="149" cy="195" r="1.4" fill="#3b2a4a"/>
+              <ellipse cx="146" cy="199" rx="3" ry="2" fill="#f2d3b0"/>`;
+    default:
+      return "";
+  }
+}
+
+// The look of each fabric: a pattern or a shine that goes over the top.
+function materialDef(name, id) {
+  switch (name) {
+    case "Denim":
+      return `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="2" fill="#fff" opacity=".24"/><rect y="2.5" width="5" height="1" fill="#000" opacity=".12"/></pattern>`;
+    case "Satin":
+      return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="50" y1="110" x2="150" y2="230"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".28" stop-color="#fff" stop-opacity=".65"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+    case "Sparkle":
+      return `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.2" fill="#fff"/><path d="M12 8.5 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z" fill="#fff"/></pattern>`;
+    case "Fuzzy":
+      return `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M1 6 Q2 1 4 6 M4 3 Q5.5 0 7 3" stroke="#fff" stroke-width="1.1" fill="none" opacity=".6" stroke-linecap="round"/></pattern>`;
+    case "Knit":
+      return `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 1 L4 7 L8 1" stroke="#000" stroke-opacity=".3" stroke-width="1.5" fill="none"/></pattern>`;
+    case "Leather":
+      return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="50" y1="110" x2="150" y2="230"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".35" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`;
+    case "Velvet":
+      return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="100" cy="150" r="80"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient>`;
+    default:
+      return "";
+  }
+}
+
+// How each body is drawn: stretch the whole body, then keep the head round.
+// "waist" gives the shirt a narrower middle.
+const BODY_SHAPES = {
+  Woman: { sx: 0.96, sy: 1,    hs: 1,    waist: true },
+  Man:   { sx: 1.14, sy: 1.05, hs: 1,    waist: false },
+  Child: { sx: 0.74, sy: 0.74, hs: 1.32, waist: false },
+};
+
+// zoom = true shows just the face, so makeup is easy to see.
+function doll(o, zoom) {
+  const u = ++dollUid;
+  const skin = o.skin, top = o.top, bot = o.bottom, shoe = o.shoes, hair = o.hair;
+  const lip = o.lips, shadow = o.eyes, blush = o.blush;
+  const shape = STYLES[o.style], sleeves = TOP_STYLES[o.sleeves], pat = PATTERNS[o.pattern];
+  const mat = MATERIALS[o.material], neck = NECKLINES[o.neckline], len = LENGTHS[o.length];
+  const B = BODY_SHAPES[BODIES[o.body]] || BODY_SHAPES.Woman;
+  const ln = `stroke="#3b1d5c" stroke-width="3" stroke-linejoin="round"`;
+
+  // The body is stretched around the feet; the head is un-stretched around the neck.
+  const bodyT = `translate(100 310) scale(${B.sx} ${B.sy}) translate(-100 -310)`;
+  const hx = B.hs / B.sx, hy = B.hs / B.sy;
+  const headT = `translate(100 108) scale(${hx} ${hy}) translate(-100 -108)`;
+
+  // ---- shirt shape: top edge, then sides down to the hem ----
+  const edges = {
+    "Tank": "M78 108 Q100 122 122 108", "Strapless": "M69 131 Q100 140 131 131",
+    "Off-shoulder": "M62 121 Q100 134 138 121",
+  };
+  const topEdge = edges[sleeves] || "M70 110 Q100 122 130 110";
+  const hem = { Regular: 194, Cropped: 160, Tunic: 228 }[len];
+  function sides(h) {
+    if (B.waist) {
+      if (h <= 160) return ` L131 150 L131.6 ${h} L68.4 ${h} L69 150Z`;
+      if (h <= 194) return " L131 150 Q137 172 138 194 L62 194 Q63 172 69 150Z";
+      return ` L131 150 Q137 172 138 194 L139 ${h} L61 ${h} L62 194 Q63 172 69 150Z`;
+    }
+    const R = 130 + 6 * (h - 110) / 84;
+    return ` L${R} ${h} L${200 - R} ${h}Z`;
+  }
+  const garment = topEdge + sides(hem);
+  const torso = "M70 110 Q100 122 130 110" + sides(194);   // her own skin, under the shirt
+
+  const sleeveShapes = {
+    "Tee": ["M72 112 L54 144 L70 152 L84 128Z", "M128 112 L146 144 L130 152 L116 128Z"],
+    "Long sleeve": ["M72 112 L48 172 L64 180 L84 136Z", "M128 112 L152 172 L136 180 L116 136Z"],
+    "Puff sleeves": ["M72 112 L58 140 L74 146 L84 126Z", "M128 112 L142 140 L126 146 L116 126Z"],
+    "Three-quarter": ["M72 112 L52 156 L67 164 L84 134Z", "M128 112 L148 156 L133 164 L116 134Z"],
+    "Bell sleeves": ["M72 112 L34 176 L70 186 L84 136Z", "M128 112 L166 176 L130 186 L116 136Z"],
+    "Off-shoulder": ["M63 120 L48 150 L66 158 L84 134Z", "M137 120 L152 150 L134 158 L116 134Z"],
+  }[sleeves];
+  const puff = sleeves === "Puff sleeves";
+  const ink = isLight(top) ? "#3b1d5c" : "#ffffff";
+
+  // pattern and fabric go over the shirt, clipped to its shape
+  const overlay = id => {
+    let out = "";
+    if (pat !== "Plain") out += `<g clip-path="url(#${id}${u})"><rect x="20" y="90" width="160" height="150" fill="url(#pt${u})"/></g>`;
+    if (mat !== "Cotton") out += `<g clip-path="url(#${id}${u})"${mat === "Sparkle" ? ' class="twinkle"' : ""}><rect x="20" y="90" width="160" height="150" fill="url(#mt${u})"/></g>`;
+    return out;
+  };
+
+  // One arm. Arms swing when she walks, and the right hand holds things.
+  function arm(side) {
+    const bare = !sleeveShapes;
+    const skinPath = bare
+      ? (side ? "M130 112 L152 172 L136 180 L122 136Z" : "M70 112 L48 172 L64 180 L78 136Z")
+      : (side ? "M128 112 L152 172 L136 180 L116 136Z" : "M72 112 L48 172 L64 180 L84 136Z");
+    const sl = bare ? "" : sleeveShapes[side];
+    const pf = puff ? `<circle cx="${side ? 132 : 68}" cy="122" r="14" fill="${top}" ${ln}/>` : "";
+    return `<g class="${side ? "armR" : "armL"}">
+      <path d="${skinPath}" fill="${skin}" ${ln}/><circle cx="${side ? 146 : 54}" cy="180" r="9" fill="${skin}" ${ln}/>
+      ${sl ? `<path d="${sl}" fill="${top}" ${ln}/>` : ""}${pf}${sl ? overlay("ca" + side) : ""}
+      ${side ? drawHeld(HELD[o.held], o.heldColor, ln) : ""}
+    </g>`;
+  }
+  const armClip = side => sleeveShapes
+    ? `<clipPath id="ca${side}${u}"><path d="${sleeveShapes[side]}"/>${puff ? `<circle cx="${side ? 132 : 68}" cy="122" r="14"/>` : ""}</clipPath>` : "";
+
+  // ---- neckline ----
+  let neckBelow = "", neckAbove = "";
+  if (neck === "V-neck") neckBelow = `<path d="M86 111 L100 136 L114 111Z" fill="${skin}"/><path d="M86 111 L100 136 L114 111" fill="none" ${ln} stroke-width="2.5"/>`;
+  if (neck === "Collar") neckBelow = `<path d="M93 112 L100 130 L83 124Z M107 112 L100 130 L117 124Z" fill="#fff" ${ln} stroke-width="2.5"/>`;
+  if (neck === "Turtleneck") neckAbove = `<rect x="88" y="103" width="24" height="16" rx="5" fill="${top}" ${ln}/>`;
+
+  // ---- legs ----
+  const legY = shape === "Dress" ? 268 : 246, legH = shape === "Dress" ? 24 : 46;
+  const legL = shape === "Pants"
+    ? `<g class="legL"><rect x="70" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/><ellipse cx="85" cy="296" rx="18" ry="9" fill="${shoe}" ${ln}/></g>`
+    : `<g class="legL"><rect x="78" y="${legY}" width="15" height="${legH}" fill="${skin}" ${ln}/><ellipse cx="85" cy="296" rx="18" ry="9" fill="${shoe}" ${ln}/></g>`;
+  const legR = shape === "Pants"
+    ? `<g class="legR"><rect x="101" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/><ellipse cx="115" cy="296" rx="18" ry="9" fill="${shoe}" ${ln}/></g>`
+    : `<g class="legR"><rect x="107" y="${legY}" width="15" height="${legH}" fill="${skin}" ${ln}/><ellipse cx="115" cy="296" rx="18" ry="9" fill="${shoe}" ${ln}/></g>`;
+  const skirt = shape === "Skirt" ? `<path d="M66 184 L134 184 L154 254 L46 254Z" fill="${bot}" ${ln}/>`
+    : shape === "Dress" ? `<path d="M64 184 L136 184 L162 272 L38 272Z" fill="${bot}" ${ln}/>` : "";
+
+  // ---- face ----
+  // Makeup is soft: each color fades out at the edges, and nothing goes past the face.
+  const fade = (id, color, peak) =>
+    `<radialGradient id="${id}${u}"><stop offset="0" stop-color="${color}" stop-opacity="${peak}"/><stop offset=".55" stop-color="${color}" stop-opacity="${peak * 0.6}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+  const cheekDef = fade("bl", blush || "#ff8fb0", blush ? 0.85 : 0.4);
+  const lidDef = shadow ? fade("ls", shadow, 0.9) : "";
+  const cheeks = `<ellipse cx="82" cy="80" rx="${blush ? 9 : 7}" ry="${blush ? 6.5 : 5}" fill="url(#bl${u})"/><ellipse cx="118" cy="80" rx="${blush ? 9 : 7}" ry="${blush ? 6.5 : 5}" fill="url(#bl${u})"/>`;
+  const lids = shadow
+    ? `<ellipse cx="88" cy="66.5" rx="9" ry="5" fill="url(#ls${u})"/><ellipse cx="112" cy="66.5" rx="9" ry="5" fill="url(#ls${u})"/>` : "";
+  const eyes = `<ellipse cx="88" cy="72" rx="4" ry="5" fill="#3b2a4a"/><ellipse cx="112" cy="72" rx="4" ry="5" fill="#3b2a4a"/>
+    <circle cx="89.4" cy="70.2" r="1.5" fill="#fff"/><circle cx="113.4" cy="70.2" r="1.5" fill="#fff"/>
+    <path d="M84.5 68.5 L81.5 65.5 M115.5 68.5 L118.5 65.5" stroke="#3b2a4a" stroke-width="2" stroke-linecap="round"/>`;
+  const brows = `<path d="M82 61 Q88 57.5 94 60.5 M106 60.5 Q112 57.5 118 61" fill="none" stroke="#5a3a2a" stroke-width="2.2" stroke-linecap="round"/>`;
+  const mouth = lip
+    ? `<path d="M92 81.5 Q100 91.5 108 81.5 Q100 86 92 81.5Z" fill="${lip}"/>`
+    : `<path d="M93 82 Q100 89 107 82" fill="none" stroke="#3b2a4a" stroke-width="2.6" stroke-linecap="round"/>`;
+
+  // ---- zoomed view: find where the face ended up after stretching ----
+  let viewBox = "0 0 200 320";
+  if (zoom) {
+    const fs = B.hs;
+    const yHead = 108 + (68 - 108) * hy;
+    const yFace = 310 + (yHead - 310) * B.sy;
+    viewBox = `${100 - 58 * fs} ${yFace - 68 * fs} ${116 * fs} ${124 * fs}`;
+  }
+
+  return `<svg viewBox="${viewBox}" role="img" aria-label="${esc(BODIES[o.body])} doll with ${esc(HAIR_STYLES[o.hairStyle])} hair, ${esc(shape)}, ${esc(HATS[o.hat])} hat">
+    <defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cheekDef}${lidDef}<clipPath id="hd${u}"><circle cx="100" cy="68" r="30"/></clipPath>
+      <clipPath id="cb${u}"><path d="${garment}"/></clipPath>${armClip(0)}${armClip(1)}</defs>
+    <g class="fig"><g transform="${bodyT}">
+    <g transform="${headT}">${drawHairBack(HAIR_STYLES[o.hairStyle], hair, ln)}</g>
+    ${legL}${legR}${skirt}
+    <path d="${torso}" fill="${skin}" ${ln}/>
+    <path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckBelow}
+    ${arm(0)}${arm(1)}
+    <g transform="${headT}">
+      <rect x="92" y="94" width="16" height="22" fill="${skin}" ${ln}/>${neckAbove}
+      <circle cx="100" cy="68" r="31" fill="${skin}" ${ln}/>
+      <path d="M69 64 Q100 18 131 64 Q114 46 100 52 Q86 46 69 64Z" fill="${hair}" ${ln}/>
+      <g clip-path="url(#hd${u})">${cheeks}${lids}</g>
+      ${eyes}${brows}${mouth}
+      ${drawHat(HATS[o.hat])}
+    </g>
+    </g></g>
+  </svg>`;
+}
+
+/* ---------- Screens ---------- */
+
+function stopTimer() { if (ticker) { clearInterval(ticker); ticker = null; } }
+// Every screen starts here: stop the clock and clear the layout class (the dress-up screen sets its own).
+function enterScreen(cls) { stopTimer(); app.className = cls || ""; }
+
+// ----- the closet: clothes designs saved on this device -----
+const CLOSET_KEY = "lily-dress-closet-v1";
+// These are the parts of an outfit that count as "clothes". Body, skin, hair and makeup are not saved.
+const CLOTHES = ["top", "pattern", "material", "sleeves", "neckline", "length", "bottom", "style", "shoes", "hat", "held", "heldColor"];
+let closet = [];
+try { closet = JSON.parse(localStorage.getItem(CLOSET_KEY)); } catch (e) { closet = []; }
+if (!Array.isArray(closet)) closet = [];
+
+function saveCloset() {
+  try { localStorage.setItem(CLOSET_KEY, JSON.stringify(closet)); } catch (e) { /* saving is optional */ }
+}
+
+// Make sure a saved design still fits the lists above (in case Lily changed them).
+function cleanClothes(o) {
+  const lists = { pattern: PATTERNS, material: MATERIALS, sleeves: TOP_STYLES, neckline: NECKLINES, length: LENGTHS, style: STYLES, hat: HATS, held: HELD };
+  for (const k in lists) if (!(o[k] in lists[k])) o[k] = 0;
+  for (const k of ["top", "bottom", "shoes", "heldColor"]) if (typeof o[k] !== "string" || o[k][0] !== "#") o[k] = COLORS[0].color;
+  return o;
+}
+
+function saveDesign(name, o) {
+  name = (name || "").trim() || `Design ${closet.length + 1}`;
+  const clothes = {};
+  CLOTHES.forEach(k => { clothes[k] = o[k]; });
+  const i = closet.findIndex(d => d.name.toLowerCase() === name.toLowerCase());
+  if (i >= 0) closet[i].clothes = clothes;                       // same name = replace
+  else { if (closet.length >= 30) closet.shift(); closet.push({ id: Date.now().toString(36), name, clothes }); }
+  saveCloset();
+  return name;
+}
+
+function flash(text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.setAttribute("role", "status"); t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1800);
+}
+
+// ----- points (saved on this device) -----
+const STORE_KEY = "lily-dress-points-v1";
+let pointsMem = {};
+try { pointsMem = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { pointsMem = {}; }
+const pkey = name => String(name).trim().toLowerCase();
+function getPoints(name) { return pointsMem[pkey(name)] || 0; }
+function addPoints(name, n) {
+  pointsMem[pkey(name)] = getPoints(name) + n;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(pointsMem)); } catch (e) { /* saving is optional */ }
+  return pointsMem[pkey(name)];
+}
+function prizeLine(total) {
+  const list = [...PRIZES].sort((x, y) => x.points - y.points);
+  if (!list.length) return "";
+  const next = list.find(x => x.points > total);
+  const got = list.filter(x => x.points <= total).map(x => x.name);
+  return (got.length ? `Won: ${got.join(", ")}. ` : "") +
+    (next ? `${next.points - total} more points for ${next.name}` : "Every prize won!");
+}
+
+const timeLabel = s => s === 0 ? "No timer" : s < 120 ? `${s}s` : `${s / 60} min`;
+const clock = sec => sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : String(sec);
+
+function startScreen() {
+  enterScreen();
+  app.innerHTML = `
+    <div class="center">
+      <h1>Lily's<br>Dress Up Show</h1>
+      <p style="font-size:18px;margin:0">Two players, one screen. Dress up, strut the runway, win the stars!</p>
+      <div class="names card">
+        <label for="n0">Player 1<input type="text" id="n0" maxlength="14" value="${esc(G.names[0])}"></label>
+        <div class="pts" id="pts0"></div>
+        <label for="n1">Player 2<input type="text" id="n1" maxlength="14" value="${esc(G.names[1])}"></label>
+        <div class="pts" id="pts1"></div>
+      </div>
+      <div class="card" style="width:100%">
+        <div class="tlabel">Dress-up time</div>
+        <div class="timechoices" id="tc">${TIME_CHOICES.map(t =>
+          `<button class="pill" data-s="${t}" aria-pressed="${t === G.time}">${timeLabel(t)}</button>`).join("")}</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="play">Play!</button>
+        <button class="btn mint" id="studio">Design Studio</button>
+        <button class="btn sun" id="lab">Spell Lab</button>
+      </div>
+    </div>`;
+  const n0 = document.getElementById("n0"), n1 = document.getElementById("n1");
+  const showPts = () => {
+    [n0, n1].forEach((n, i) => {
+      const nm = n.value.trim() || `Player ${i + 1}`;
+      const t = getPoints(nm);
+      document.getElementById("pts" + i).textContent = `★ ${t} points` + (PRIZES.length ? " · " + prizeLine(t) : "");
+    });
+  };
+  n0.addEventListener("input", () => { G.names[0] = n0.value; showPts(); });
+  n1.addEventListener("input", () => { G.names[1] = n1.value; showPts(); });
+  showPts();
+  const tc = document.getElementById("tc");
+  tc.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    G.time = Number(b.dataset.s);
+    tc.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  }));
+  document.getElementById("studio").addEventListener("click", () => {
+    G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
+    if (!G.studio) { G.studio = defaultOutfit(); }
+    dressScreen(0, true);
+  });
+  document.getElementById("lab").addEventListener("click", () => {
+    G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
+    labScreen();
+  });
+  document.getElementById("play").addEventListener("click", () => {
+    G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
+    G.outfits = [defaultOutfit(), defaultOutfit()];
+    G.theme = THEMES[Math.floor(Math.random() * THEMES.length)];
+    G.ratings = [null, null];
+    dressScreen(0);
+  });
+}
+
+function passScreen(next) {
+  enterScreen();
+  app.innerHTML = `
+    <div class="center">
+      <h2>Pass the screen to</h2>
+      <h1 style="color:var(--pink)">${esc(G.names[next])}</h1>
+      <p style="font-size:18px;margin:0">No peeking at the other outfit!</p>
+      <button class="btn sun" id="ready">I'm ready</button>
+    </div>`;
+  document.getElementById("ready").addEventListener("click", () => dressScreen(next));
+}
+
+// studio = true is the Design Studio: one doll, no timer, save clothes to the closet.
+function dressScreen(p, studio) {
+  enterScreen();
+  app.className = "dress";
+  const o = studio ? G.studio : G.outfits[p];
+  const timed = !studio && G.time > 0;
+  // group = the big tab; label = the small tab under it.
+  // kind "color" = color wheel + quick swatches. kind "list" = buttons.
+  const allCats = [
+    { group: "Me", key: "body", label: "Body", kind: "list", list: BODIES },
+    { group: "Me", key: "skin", label: "Skin", kind: "color", swatches: SKIN_TONES },
+    { group: "Top", key: "top", label: "Color", kind: "color", swatches: COLORS },
+    { group: "Top", key: "pattern", label: "Pattern", kind: "list", list: PATTERNS },
+    { group: "Top", key: "material", label: "Fabric", kind: "list", list: MATERIALS },
+    { group: "Top", key: "sleeves", label: "Sleeves", kind: "list", list: TOP_STYLES },
+    { group: "Top", key: "neckline", label: "Neck", kind: "list", list: NECKLINES },
+    { group: "Top", key: "length", label: "Length", kind: "list", list: LENGTHS },
+    { group: "Bottom", key: "bottom", label: "Color", kind: "color", swatches: COLORS },
+    { group: "Bottom", key: "style", label: "Shape", kind: "list", list: STYLES },
+    { group: "Bottom", key: "shoes", label: "Shoes", kind: "color", swatches: COLORS },
+    { group: "Hair", key: "hairStyle", label: "Style", kind: "list", list: HAIR_STYLES },
+    { group: "Hair", key: "hair", label: "Color", kind: "color", swatches: HAIR },
+    { group: "Makeup", key: "lips", label: "Lips", kind: "color", swatches: LIPS, none: true, zoom: true },
+    { group: "Makeup", key: "eyes", label: "Eyes", kind: "color", swatches: EYESHADOW, none: true, zoom: true },
+    { group: "Makeup", key: "blush", label: "Blush", kind: "color", swatches: BLUSH, none: true, zoom: true },
+    { group: "Extras", key: "hat", label: "Hat", kind: "list", list: HATS },
+    { group: "Extras", key: "held", label: "Hold", kind: "list", list: HELD },
+    { group: "Extras", key: "heldColor", label: "Color", kind: "color", swatches: COLORS },
+    { group: "Closet", key: "_closet", label: "My clothes", kind: "closet" },
+  ];
+  // The studio is for clothes, so hair and makeup are left out there.
+  const cats = studio ? allCats.filter(c => c.group !== "Hair" && c.group !== "Makeup") : allCats;
+  const groups = [...new Set(cats.map(c => c.group))];
+  let tab = 0, left = G.time;
+
+  app.innerHTML = `
+    <div class="top">
+      ${studio
+        ? `<button class="plus" id="back" aria-label="Back to the start">‹ Back</button>
+           <div class="theme"><small>Design Studio</small>Make clothes to keep</div>`
+        : `<div class="theme"><small>${esc(G.names[p])}'s theme</small>${esc(G.theme)}</div>
+           <div class="timer" id="timer">${timed ? clock(left) : "∞"}</div>
+           ${timed ? `<button class="plus" id="plus" aria-label="Add 30 seconds">+30s</button>` : ""}`}
+    </div>
+    <div class="dollbox" id="dollbox"></div>
+    <div class="tabs groups" role="tablist" id="groups"></div>
+    <div class="tabs subs" role="tablist" id="tabs"></div>
+    <div class="opts" id="opts"></div>
+    ${studio
+      ? `<div class="savebar"><input type="text" id="dname" maxlength="20" placeholder="Name your design" aria-label="Design name">
+         <button class="btn sun" id="dsave">Save</button></div>`
+      : `<button class="btn sun" id="done">All done!</button>`}`;
+
+  const dollbox = document.getElementById("dollbox");
+  const groupsEl = document.getElementById("groups");
+  const tabsEl = document.getElementById("tabs");
+  const optsEl = document.getElementById("opts");
+
+  function drawDoll() { dollbox.innerHTML = doll(o, cats[tab].zoom) + `<span class="hint">Tap to walk!</span>`; }
+
+  function drawTabs() {
+    const g = cats[tab].group;
+    groupsEl.innerHTML = groups.map(n =>
+      `<button class="tab" role="tab" aria-selected="${n === g}" data-g="${n}">${n}</button>`).join("");
+    groupsEl.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+      tab = cats.findIndex(c => c.group === b.dataset.g); drawTabs(); drawOpts(); drawDoll();
+    }));
+    tabsEl.innerHTML = cats.map((c, i) => c.group === g
+      ? `<button class="tab" role="tab" aria-selected="${i === tab}" data-i="${i}">${c.label}</button>` : "").join("");
+    tabsEl.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+      tab = Number(b.dataset.i); drawTabs(); drawOpts(); drawDoll();
+    }));
+  }
+
+  function drawOpts() {
+    const c = cats[tab];
+    if (c.kind === "color") return drawPicker(c);
+    if (c.kind === "closet") return drawCloset();
+    optsEl.innerHTML = c.list.map((name, i) =>
+      `<button class="pill" aria-pressed="${o[c.key] === i}" data-i="${i}">${esc(name)}</button>`).join("");
+    optsEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      o[c.key] = Number(b.dataset.i);
+      drawDoll();
+      optsEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    }));
+  }
+
+  // The color wheel: turn around the wheel for the color, move toward the middle for paler,
+  // and use the slider for lighter or darker.
+  function drawPicker(c) {
+    const swatches = c.swatches.filter(x => x.color);
+    let hsv = hexToHsv(o[c.key] || swatches[0].color);
+    optsEl.innerHTML = `
+      <div class="picker">
+        <div class="wheelwrap" id="wheelwrap">
+          <div class="wheel" id="wheel"><div class="dim" id="dim"></div></div>
+          <div class="marker" id="marker"></div>
+        </div>
+        <div class="pside">
+          <div class="swgrid">${swatches.map(x =>
+            `<button class="sw" aria-label="${esc(x.name)}" data-c="${x.color}" style="background:${x.color}"></button>`).join("")}</div>
+          <label class="vlabel">Lighter / darker
+            <input type="range" id="val" min="12" max="100" value="${Math.round(hsv.v * 100)}"></label>
+          ${c.none ? `<button class="pill" id="nonebtn" aria-pressed="false">No ${esc(c.label.toLowerCase())}</button>` : ""}
+        </div>
+      </div>`;
+    const wheel = document.getElementById("wheel"), marker = document.getElementById("marker");
+    const dim = document.getElementById("dim"), val = document.getElementById("val");
+    const none = document.getElementById("nonebtn");
+    const sws = [...optsEl.querySelectorAll(".sw")];
+    const wrap = document.getElementById("wheelwrap");
+
+    function sync() {
+      const has = o[c.key] !== null;
+      const CTR = wrap.clientWidth / 2, R = CTR - 3;   // wheel center and radius, in pixels
+      marker.style.display = has ? "block" : "none";
+      marker.style.left = (CTR + hsv.s * R * Math.sin(hsv.h * Math.PI / 180)) + "px";
+      marker.style.top = (CTR - hsv.s * R * Math.cos(hsv.h * Math.PI / 180)) + "px";
+      marker.style.background = has ? o[c.key] : "transparent";
+      dim.style.opacity = 1 - hsv.v;
+      val.value = Math.round(hsv.v * 100);
+      sws.forEach(b => b.setAttribute("aria-pressed", has && b.dataset.c.toLowerCase() === String(o[c.key]).toLowerCase()));
+      if (none) none.setAttribute("aria-pressed", !has);
+    }
+    function commit() { o[c.key] = hsvToHex(hsv); drawDoll(); sync(); }
+
+    function fromPointer(e) {
+      const r = wheel.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      let h = Math.atan2(dx, -dy) * 180 / Math.PI; if (h < 0) h += 360;
+      hsv.h = h;
+      hsv.s = Math.min(Math.hypot(dx, dy) / (r.width / 2), 1);
+      if (hsv.v < 0.25) hsv.v = 0.9;
+      commit();
+    }
+    let dragging = false;
+    wheel.addEventListener("pointerdown", e => { dragging = true; wheel.setPointerCapture(e.pointerId); fromPointer(e); });
+    wheel.addEventListener("pointermove", e => { if (dragging) fromPointer(e); });
+    wheel.addEventListener("pointerup", () => { dragging = false; });
+    wheel.addEventListener("pointercancel", () => { dragging = false; });
+    val.addEventListener("input", () => { hsv.v = Number(val.value) / 100; commit(); });
+    sws.forEach(b => b.addEventListener("click", () => {
+      hsv = hexToHsv(b.dataset.c); o[c.key] = b.dataset.c; drawDoll(); sync();
+    }));
+    if (none) none.addEventListener("click", () => { o[c.key] = null; drawDoll(); sync(); });
+    sync();
+  }
+
+  // The closet: tap a design to wear it, tap the little x twice to delete it.
+  function drawCloset() {
+    optsEl.innerHTML = `
+      <div class="closet">
+        ${studio ? "" : `<div class="saverow"><input type="text" id="cname" maxlength="20" placeholder="Name these clothes" aria-label="Design name">
+          <button class="btn sun small" id="csave">Save</button></div>`}
+        <div class="cards" id="cards"></div>
+      </div>`;
+    const cards = document.getElementById("cards");
+    function drawCards() {
+      if (!closet.length) {
+        cards.innerHTML = `<p class="empty">${studio ? "Nothing saved yet. Design something, name it, and press Save!" : "Nothing saved yet. Make clothes in the Design Studio, or save these ones."}</p>`;
+        return;
+      }
+      cards.innerHTML = [...closet].reverse().map(d => {
+        const look = cleanClothes({ ...o, ...d.clothes });
+        return `<div class="ccard">
+          <button class="cwear" data-id="${d.id}" aria-label="Wear ${esc(d.name)}">${doll(look)}<span>${esc(d.name)}</span></button>
+          <button class="cdel" data-id="${d.id}" aria-label="Delete ${esc(d.name)}">×</button>
+        </div>`;
+      }).join("");
+      cards.querySelectorAll(".cwear").forEach(b => b.addEventListener("click", () => {
+        const d = closet.find(x => x.id === b.dataset.id);
+        if (!d) return;
+        Object.assign(o, cleanClothes({ ...o, ...d.clothes }));
+        drawDoll();
+        const nm = document.getElementById(studio ? "dname" : "cname");
+        if (nm) nm.value = d.name;
+        flash(`Wearing ${d.name}`);
+      }));
+      cards.querySelectorAll(".cdel").forEach(b => {
+        let armed = null;
+        b.addEventListener("click", () => {
+          if (armed) {
+            closet = closet.filter(x => x.id !== b.dataset.id);
+            saveCloset(); drawCards();
+          } else {
+            b.textContent = "Delete?"; b.classList.add("armed");
+            armed = setTimeout(() => { armed = null; b.textContent = "×"; b.classList.remove("armed"); }, 2500);
+          }
+        });
+      });
+    }
+    drawCards();
+    if (!studio) {
+      document.getElementById("csave").addEventListener("click", () => {
+        const nm = document.getElementById("cname");
+        flash(`Saved ${saveDesign(nm.value, o)}`);
+        nm.value = ""; drawCards();
+      });
+    }
+  }
+
+  function finish() {
+    stopTimer();
+    if (p === 0) passScreen(1); else runwayScreen(0);
+  }
+
+  drawDoll(); drawTabs(); drawOpts();
+  let walkTimer = null;
+  dollbox.addEventListener("click", () => {
+    dollbox.classList.add("walking");
+    clearTimeout(walkTimer);
+    walkTimer = setTimeout(() => dollbox.classList.remove("walking"), 3500);
+  });
+  if (studio) {
+    document.getElementById("back").addEventListener("click", startScreen);
+    document.getElementById("dsave").addEventListener("click", () => {
+      const nm = document.getElementById("dname");
+      flash(`Saved ${saveDesign(nm.value, o)}`);
+      nm.value = "";
+      if (cats[tab].kind === "closet") drawOpts();
+    });
+  } else {
+    document.getElementById("done").addEventListener("click", finish);
+  }
+  if (timed) {
+    document.getElementById("plus").addEventListener("click", () => {
+      left += 30;
+      const t = document.getElementById("timer");
+      t.textContent = clock(left); t.classList.toggle("low", left <= 10);
+    });
+    ticker = setInterval(() => {
+      left -= 1;
+      const t = document.getElementById("timer");
+      if (t) { t.textContent = clock(Math.max(left, 0)); t.classList.toggle("low", left <= 10); }
+      if (left <= 0) finish();
+    }, 1000);
+  }
+}
+
+function runwayScreen(i) {
+  enterScreen();
+  const rater = 1 - i;
+  let picked = 0;
+  app.innerHTML = `
+    <div class="top">
+      <div class="theme"><small>Theme</small>${esc(G.theme)}</div>
+    </div>
+    <div class="stage walking">${doll(G.outfits[i])}</div>
+    <h2 style="text-align:center">${esc(G.names[i])} on the runway!</h2>
+    <p style="margin:0;text-align:center;font-size:18px">${esc(G.names[rater])}, how many stars?</p>
+    <div class="stars" id="stars">
+      ${[1, 2, 3, 4, 5].map(n => `<button class="star" data-n="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}
+    </div>
+    <button class="btn" id="next" disabled>${i === 0 ? "Next outfit" : "See who won"}</button>`;
+  const stars = [...document.querySelectorAll(".star")];
+  const next = document.getElementById("next");
+  stars.forEach(s => s.addEventListener("click", () => {
+    picked = Number(s.dataset.n);
+    stars.forEach((x, k) => x.classList.toggle("on", k < picked));
+    next.disabled = false;
+  }));
+  next.addEventListener("click", () => {
+    G.ratings[i] = picked;
+    if (i === 0) runwayScreen(1); else resultsScreen();
+  });
+}
+
+function resultsScreen() {
+  enterScreen();
+  const [a, b] = G.ratings;
+  const stars = n => `<span>${"★".repeat(n)}</span><span class="off">${"★".repeat(5 - n)}</span>`;
+  const head = a === b ? "It's a tie! Both looks are winners!" : `${G.names[a > b ? 0 : 1]} wins!`;
+
+  // points for this round
+  const earned = [0, 1].map(i => {
+    const r = G.ratings[i], won = a !== b && r > G.ratings[1 - i];
+    const parts = [[`${POINTS.play} for playing`, POINTS.play], [`${r * POINTS.perStar} for ${r} star${r === 1 ? "" : "s"}`, r * POINTS.perStar]];
+    if (won) parts.push([`${POINTS.win} winner bonus`, POINTS.win]);
+    if (a === b) parts.push([`${POINTS.tie} tie bonus`, POINTS.tie]);
+    const gain = parts.reduce((t, x) => t + x[1], 0);
+    return { won, gain, why: parts.map(x => x[0]).join(" + "), total: addPoints(G.names[i], gain) };
+  });
+
+  const card = i => `
+    <div class="res card ${earned[i].won ? "win" : ""}">
+      ${doll(G.outfits[i])}
+      <div class="nm">${esc(G.names[i])}</div>
+      <div class="st" aria-label="${G.ratings[i]} stars">${stars(G.ratings[i])}</div>
+      <div class="gain">+${earned[i].gain} points</div>
+      <div class="why">${esc(earned[i].why)}</div>
+      <div class="tot">Total ★ ${earned[i].total}</div>
+      ${PRIZES.length ? `<div class="why">${esc(prizeLine(earned[i].total))}</div>` : ""}
+    </div>`;
+  app.innerHTML = `
+    <div class="banner">${esc(head)}</div>
+    <div class="row2">${card(0)}${card(1)}</div>
+    <p style="margin:0;text-align:center;font-size:18px">Theme was ${esc(G.theme)}</p>
+    <div class="btnrow"><button class="btn" id="again">Play again</button><button class="btn sun" id="lab2">Spell Lab</button></div>`;
+  document.getElementById("lab2").addEventListener("click", labScreen);
+  document.getElementById("again").addEventListener("click", startScreen);
+}
+
+/* ---------- Spell Lab ---------- */
+// A spell is a few lines of code. The lab reads each line and does what it says.
+// Each lesson has code lines. {a} is a blank that Lily fills in.
+const LAB_MODULES = [
+  { id: "words", title: "Magic Words",
+    intro: "Code is a list of instructions. The computer reads each line and does exactly what it says. Fill the blank to change her hair!",
+    lines: ['hair = "{c}"'],
+    blanks: { c: { hint: "color", options: ["pink", "blue", "purple", "red", "gold", "green"] } },
+    goal: p => p.steps.some(s => s.t === "set" && s.part === "hair"),
+    nudge: "To finish this lesson, change the hair." },
+  { id: "numbers", title: "Numbers",
+    intro: "Numbers change how much. Pick a top color, then a walking speed from 1 (slow) to 5 (zoom!).",
+    lines: ['top = "{c}"', "walk speed = {n}", "walk"],
+    blanks: { c: { hint: "color", options: ["pink", "blue", "purple", "red", "gold", "green"] },
+              n: { hint: "1 to 5", options: ["1", "2", "3", "4", "5"] } },
+    goal: p => p.steps.some(s => s.t === "speed") && p.steps.some(s => s.t === "set" && s.part === "top"),
+    nudge: "To finish this lesson, change the top and the speed." },
+  { id: "repeat", title: "Repeat",
+    intro: "Computers love to repeat things! Make her do a trick again and again.",
+    lines: ["repeat {n}: {s}"],
+    blanks: { n: { hint: "2 to 5", options: ["2", "3", "4", "5"] },
+              s: { hint: "a trick", options: ["twirl", "jump", "walk"] } },
+    goal: p => p.steps.some(s => s.t === "act" && s.times >= 2),
+    nudge: "To finish this lesson, repeat a trick 2 or more times." },
+];
+const SPELL_TRICKS = ["twirl", "jump", "walk"];
+
+const LAB_KEY = "lily-dress-lab-v1";
+let labDone = {};
+try { labDone = JSON.parse(localStorage.getItem(LAB_KEY)) || {}; } catch (e) { labDone = {}; }
+function labHas(name, id) { return (labDone[pkey(name)] || []).includes(id); }
+function labMark(name, id) {
+  const k = pkey(name);
+  labDone[k] = [...(labDone[k] || []), id];
+  try { localStorage.setItem(LAB_KEY, JSON.stringify(labDone)); } catch (e) { /* saving is optional */ }
+}
+
+// Read the spell and turn it into steps. If something is wrong, say so kindly.
+function castParse(text) {
+  const clean = text.replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'");
+  const rows = clean.split("\n").map(r => r.trim()).filter(r => r && !r.startsWith("#"));
+  const steps = [];
+  const colorNames = Object.keys(SPELL_COLORS);
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i], at = rows.length > 1 ? `Line ${i + 1}: ` : "";
+    let m;
+    if ((m = r.match(/^(hair|top|bottom|shoes)\s*=\s*(.*)$/i))) {
+      const q = m[2].match(/^"([^"]*)"$/);
+      if (!q) return { error: `${at}Magic words need quote marks around them, like "pink".` };
+      const name = q[1].trim().toLowerCase();
+      const color = SPELL_COLORS[name] || (/^#[0-9a-f]{6}$/i.test(name) ? name : null);
+      if (!color) return { error: name ? `${at}I don't know the color "${name}" yet. Try: ${colorNames.slice(0, 6).join(", ")}.` : `${at}The blank is empty. Fill it in!` };
+      steps.push({ t: "set", part: m[1].toLowerCase(), color });
+    } else if ((m = r.match(/^walk\s+speed\s*=\s*(.*)$/i))) {
+      const n = Number(m[1]);
+      if (!m[1].trim() || !Number.isInteger(n) || n < 1 || n > 5) return { error: `${at}Speed needs a number from 1 to 5.` };
+      steps.push({ t: "speed", n });
+    } else if ((m = r.match(/^repeat\s+(\S*)\s*:\s*(\S*)$/i))) {
+      const n = Number(m[1]), trick = m[2].toLowerCase();
+      if (!m[1] || !Number.isInteger(n) || n < 1 || n > 5) return { error: `${at}Repeat needs a number from 1 to 5.` };
+      if (!SPELL_TRICKS.includes(trick)) return { error: trick ? `${at}I don't know the trick "${trick}" yet. I know: ${SPELL_TRICKS.join(", ")}.` : `${at}Which trick should she repeat?` };
+      steps.push({ t: "act", spell: trick, times: n });
+    } else if (SPELL_TRICKS.includes(r.toLowerCase())) {
+      steps.push({ t: "act", spell: r.toLowerCase(), times: 1 });
+    } else {
+      return { error: `${at}I don't know "${r}" yet. Check the spelling, or look at the blank.` };
+    }
+  }
+  if (!steps.length) return { error: "There's no spell yet. Fill in the blank!" };
+  return { steps };
+}
+
+const labWait = ms => new Promise(r => setTimeout(r, ms));
+async function labAct(spell, el) {
+  try {
+    if (spell === "twirl") await el.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(360deg)" }], { duration: 750, easing: "ease-in-out" }).finished;
+    else if (spell === "jump") await el.animate([{ transform: "translateY(0)" }, { transform: "translateY(-46px)", offset: .45 }, { transform: "translateY(0)" }], { duration: 520, easing: "ease-out" }).finished;
+    else { el.classList.add("walking"); await labWait(1800); el.classList.remove("walking"); }
+  } catch (e) { el.classList.remove("walking"); }
+}
+
+function labScreen() {
+  enterScreen("lab");
+  if (!G.lab) { G.lab = defaultOutfit(); G.labSpeed = 3; G.labWho = 0; G.labMod = 0; }
+  const o = G.lab;
+  const who = () => G.names[G.labWho] || "Player 1";
+  const unlocked = i => i === 0 || labHas(who(), LAB_MODULES[i - 1].id);
+  if (!unlocked(G.labMod)) G.labMod = 0;
+  let casting = false, focused = null;
+
+  const walkSecs = n => (1.5 - 0.24 * n).toFixed(2) + "s";
+  const modsHtml = () => LAB_MODULES.map((m, i) => `
+    <button class="pill" data-m="${i}" aria-pressed="${i === G.labMod}" ${unlocked(i) ? "" : "disabled"}>
+      ${i + 1}. ${m.title}<small>${labHas(who(), m.id) ? "done" : unlocked(i) ? "ready" : "locked"}</small></button>`).join("");
+
+  function codeHtml(m) {
+    return m.lines.map((ln, i) => {
+      const body = esc(ln).replace(/\{(\w+)\}/g, (_, k) => {
+        const b = m.blanks[k], w = Math.max(b.hint.length, ...b.options.map(x => x.length), 3) + 1;
+        return `<input type="text" class="blank" data-k="${k}" style="width:${w}ch" placeholder="${esc(b.hint)}" aria-label="${esc(b.hint)}" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">`;
+      });
+      return `<div><span class="ln">${i + 1}</span>${body}</div>`;
+    }).join("");
+  }
+
+  function drawModule() {
+    const m = LAB_MODULES[G.labMod];
+    document.getElementById("labcard").innerHTML = `
+      <h3>${m.title}</h3>
+      <p>${esc(m.intro)}</p>
+      <div class="code" id="code">${codeHtml(m)}</div>
+      <div class="chips" id="chips"></div>
+      <div class="labmsg" id="labmsg" role="status">Fill the blank, then press Run.</div>
+      <button class="btn" id="run">Run the spell</button>`;
+    const inputs = [...document.querySelectorAll("#code input.blank")];
+    const showChips = k => {
+      focused = k;
+      const b = m.blanks[k];
+      document.getElementById("chips").innerHTML = `<span class="lbl">Pick a word or type one:</span>` +
+        b.options.map(w => `<button class="pill" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+      document.querySelectorAll("#chips .pill").forEach(c => c.addEventListener("click", () => {
+        const inp = inputs.find(x => x.dataset.k === focused);
+        inp.value = c.dataset.w;
+        const next = inputs.find(x => !x.value);
+        if (next) { next.focus(); showChips(next.dataset.k); }
+      }));
+    };
+    inputs.forEach(inp => inp.addEventListener("focus", () => showChips(inp.dataset.k)));
+    showChips(inputs[0].dataset.k);
+    document.getElementById("run").addEventListener("click", run);
+  }
+
+  function say(text, cls) {
+    const el = document.getElementById("labmsg");
+    el.className = "labmsg " + (cls || ""); el.textContent = text;
+  }
+
+  async function run() {
+    if (casting) return;
+    const m = LAB_MODULES[G.labMod];
+    const vals = {};
+    document.querySelectorAll("#code input.blank").forEach(x => { vals[x.dataset.k] = x.value.trim(); });
+    const text = m.lines.map(ln => ln.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "")).join("\n");
+    const parsed = castParse(text);
+    if (parsed.error) { say(parsed.error, "err"); return; }
+
+    casting = true; document.getElementById("run").disabled = true;
+    say("Casting...", "");
+    const dollEl = document.getElementById("labdoll");
+    for (const s of parsed.steps) {
+      if (s.t === "set") { o[s.part] = s.color; dollEl.innerHTML = doll(o); }
+      else if (s.t === "speed") { G.labSpeed = s.n; dollEl.style.setProperty("--walk", walkSecs(s.n)); }
+      else for (let i = 0; i < s.times; i++) await labAct(s.spell, dollEl);
+    }
+    casting = false; document.getElementById("run").disabled = false;
+
+    if (m.goal(parsed)) {
+      if (!labHas(who(), m.id)) {
+        labMark(who(), m.id);
+        const total = addPoints(who(), LAB_POINTS);
+        say(`Spell worked! Lesson done. +${LAB_POINTS} points (total ${total}).`, "ok");
+        flash(`+${LAB_POINTS} points!`);
+        document.getElementById("labmods").innerHTML = modsHtml(); bindMods();
+      } else say("Spell worked! Try other words.", "ok");
+    } else say(`Spell worked! ${m.nudge}`, "ok");
+  }
+
+  function bindMods() {
+    document.querySelectorAll("#labmods .pill").forEach(b => b.addEventListener("click", () => {
+      if (casting) return;
+      G.labMod = Number(b.dataset.m);
+      document.getElementById("labmods").innerHTML = modsHtml(); bindMods();
+      drawModule();
+    }));
+  }
+
+  app.innerHTML = `
+    <div class="labtop">
+      <button class="plus" id="labback">Back</button>
+      <h2>Spell Lab</h2>
+      <div class="labwho" id="labwho">Casting:
+        ${G.names.map((n, i) => `<button class="pill" data-w="${i}" aria-pressed="${i === G.labWho}">${esc(n)}</button>`).join("")}</div>
+    </div>
+    <div class="labmods" id="labmods">${modsHtml()}</div>
+    <div class="labstage"><div id="labdoll" style="--walk:${walkSecs(G.labSpeed)}">${doll(o)}</div></div>
+    <div class="labcard card" id="labcard"></div>`;
+  document.getElementById("labback").addEventListener("click", startScreen);
+  document.querySelectorAll("#labwho .pill").forEach(b => b.addEventListener("click", () => {
+    if (casting) return;
+    G.labWho = Number(b.dataset.w);
+    document.querySelectorAll("#labwho .pill").forEach(x => x.setAttribute("aria-pressed", x === b));
+    if (!unlocked(G.labMod)) G.labMod = 0;
+    document.getElementById("labmods").innerHTML = modsHtml(); bindMods();
+    drawModule();
+  }));
+  bindMods(); drawModule();
+}
+
+/* ---------- Start ---------- */
+function boot(saved) {
+  if (saved && Array.isArray(saved.names)) G.names = saved.names;
+  if (saved && typeof saved.time === "number") G.time = saved.time;
+  startScreen();
+}
+window.claude?.hot?.snapshot(() => ({ names: G.names, time: G.time }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
