@@ -184,6 +184,20 @@ input[type=text]{border:3px solid var(--edge);border-radius:14px;padding:10px 12
 }
 .reset{position:absolute;right:10px;bottom:8px;background:#fff;border:2px solid var(--edge);border-radius:12px;padding:4px 12px;font-size:14px;font-weight:800;min-height:44px;cursor:pointer}
 .hint{position:absolute;left:10px;bottom:8px;background:var(--sun);border:2px solid var(--edge);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:800}
+/* compliment stickers */
+.stickers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sticker{background:#fff;border:3px solid var(--edge);border-radius:999px;padding:4px 12px;min-height:44px;font-weight:800;font-size:15px;cursor:pointer}
+.sticker[aria-pressed=true]{background:var(--sun);transform:rotate(-2deg)}
+.slaps{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.slaps span,.got span{background:#fff;border:2px solid var(--edge);border-radius:999px;padding:3px 10px;font-family:var(--display);font-weight:800;font-size:15px;box-shadow:0 3px 6px rgba(138,114,173,.3)}
+.slaps span{transform:rotate(4deg);animation:slap .25s ease-out}
+.slaps span:nth-child(even){transform:rotate(-5deg)}
+@keyframes slap{from{scale:1.8;opacity:0}}
+.got{display:flex;flex-direction:column;align-items:center;gap:4px}
+.got span{font-size:13px}
+.mute{min-width:48px;font-size:20px}
+.center .mute{position:fixed;top:10px;right:10px}
+@media (max-width:420px){.stickers{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;flex:none;padding:2px}.sticker{flex:none}}
 /* paper pieces to drag onto the doll */
 .piece{flex:none;width:104px;background:#fff;border:3px solid var(--edge);border-radius:14px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:grab;font-size:13px;font-weight:800;touch-action:pan-x}
 .piece svg{width:100%;height:76px;pointer-events:none}
@@ -396,6 +410,16 @@ const SHOP = [
   { name: "Fairy wings",  points: 200 },
 ];
 
+// Compliment stickers for the runway. Add your own! An emoji, then what it says.
+const COMPLIMENTS = [
+  { icon: "🎨", text: "Love the colors!" },
+  { icon: "✨", text: "So fancy!" },
+  { icon: "🌟", text: "Great idea!" },
+  { icon: "💖", text: "So pretty!" },
+  { icon: "😂", text: "So funny!" },
+  { icon: "🎯", text: "Perfect theme!" },
+];
+
 // 12. Spell Lab! These are the color words a spell understands.
 //     Add a new word and it works in a spell right away. Try adding   mint: "#7fffd4",
 const SPELL_COLORS = {
@@ -411,7 +435,7 @@ const LAB_POINTS = 20;
 
 const app = document.getElementById("app");
 
-let G = { names: ["Lily", "Player 2"], time: DRESS_TIME, outfits: [], theme: "", ratings: [null, null] };
+let G = { names: ["Lily", "Player 2"], time: DRESS_TIME, outfits: [], theme: "", ratings: [null, null], stickers: [[], []] };
 let ticker = null;
 
 function defaultOutfit() {
@@ -1053,8 +1077,54 @@ function shopScreen(who) {
         return;
       }
       clearTimeout(armed);
-      if (buy(name, item)) { shopScreen(who); flash(`${item.name} is yours!`); }
+      if (buy(name, item)) { sound("chaching"); shopScreen(who); flash(`${item.name} is yours!`); }
     });
+  });
+}
+
+const MUTE_KEY = "lily-dress-mute-v1";
+let muted = false;
+try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (e) { muted = false; }
+let audio = null;
+// Browsers only allow sound after a touch, so get ready on the first one.
+function wakeAudio() {
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (!A) return;
+  if (!audio) audio = new A();
+  if (audio.state === "suspended") audio.resume();
+}
+window.addEventListener("pointerdown", wakeAudio);
+// one soft note: how high, when it starts, how long it lasts
+function note(freq, at, len, type = "sine", loud = .12) {
+  const t = audio.currentTime + at, osc = audio.createOscillator(), vol = audio.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  vol.gain.setValueAtTime(0, t);
+  vol.gain.linearRampToValueAtTime(loud, t + .01);
+  vol.gain.exponentialRampToValueAtTime(.001, t + len);
+  osc.connect(vol).connect(audio.destination);
+  osc.start(t); osc.stop(t + len);
+}
+const SOUNDS = {
+  snap:    () => { note(520, 0, .06, "triangle", .2); note(1040, .03, .08, "triangle", .1); },
+  pop:     () => { note(660, 0, .09); note(990, .05, .12); },
+  star:    () => { note(880, 0, .18); note(1320, .07, .25); },
+  fanfare: () => [523, 659, 784].forEach((f, i) => note(f, i * .14, .3, "triangle")) || note(1047, .42, .6, "triangle"),
+  chaching:() => { note(1568, 0, .1, "square", .05); note(2093, .09, .4, "square", .05); },
+  win:     () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => note(f, i * .12, .28, "triangle")),
+};
+function sound(name) {
+  if (muted || !audio) return;
+  try { SOUNDS[name](); } catch (e) { /* sound is optional */ }
+}
+const muteLabel = () => muted ? "🔇" : "🔊";
+const MUTE_BUTTON = () => `<button class="plus mute" id="mute" aria-pressed="${muted}" aria-label="Sound on or off">${muteLabel()}</button>`;
+function bindMute() {
+  const b = document.getElementById("mute");
+  b.addEventListener("click", () => {
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) { /* saving is optional */ }
+    b.textContent = muteLabel(); b.setAttribute("aria-pressed", muted);
+    wakeAudio(); sound("pop");
   });
 }
 
@@ -1066,6 +1136,7 @@ function startScreen() {
   app.innerHTML = `
     <div class="center">
       <img class="star-pic" src="lily.png" alt="Lily waving" width="362" height="900">
+      ${MUTE_BUTTON()}
       <h1>Lily's<br>Dress Up Show</h1>
       <p style="font-size:18px;margin:0">Two players, one screen. Dress up, strut the runway, win the stars!</p>
       <div class="names card">
@@ -1113,6 +1184,7 @@ function startScreen() {
     G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
     shopScreen(0);
   });
+  bindMute();
   const tc = document.getElementById("tc");
   tc.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     G.time = Number(b.dataset.s);
@@ -1131,7 +1203,7 @@ function startScreen() {
     G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
     G.outfits = G.names.map(startingOutfit);
     G.theme = THEMES[Math.floor(Math.random() * THEMES.length)];
-    G.ratings = [null, null];
+    G.ratings = [null, null]; G.stickers = [[], []];
     dressScreen(0);
   });
 }
@@ -1326,7 +1398,7 @@ function dressScreen(p, studio) {
         if (!owns(me, c.list[i])) return flash("Get it in the Shop!");
         if (c.key === "body") changeBody(o, i);
         else o[c.key] = i;
-        drawDoll();
+        drawDoll(); sound("snap");
         if (b.classList.contains("piece")) foldTabs(dollbox, o, c.key);
         optsEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
       };
@@ -1508,6 +1580,7 @@ function runwayScreen(i) {
     <div class="top">
       ${MENU_BUTTON}
       <div class="theme"><small>Theme</small>${esc(G.theme)}</div>
+      ${MUTE_BUTTON()}
     </div>
     <div class="stage walking"${BACKDROPS[G.theme] ? ` style="background:url(${BACKDROPS[G.theme]}) center bottom / cover"` : ""}>${doll(G.outfits[i])}${/^lily$/i.test(G.names[i].trim()) ? `<img class="buddy" src="lily-twirl.png" alt="">` : ""}</div>
     <h2 style="text-align:center">${esc(G.names[i])} on the runway!</h2>
@@ -1515,16 +1588,32 @@ function runwayScreen(i) {
     <div class="stars" id="stars">
       ${[1, 2, 3, 4, 5].map(n => `<button class="star" data-n="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}
     </div>
+    <div class="stickers" id="stickers">${COMPLIMENTS.map((c, n) =>
+      `<button class="sticker" data-n="${n}" aria-pressed="false">${c.icon} ${esc(c.text)}</button>`).join("")}</div>
     <button class="btn" id="next" disabled>${i === 0 ? "Next outfit" : "See who won"}</button>`;
   const stars = [...document.querySelectorAll(".star")];
   const next = document.getElementById("next");
   bindMenu(true);
+  bindMute(); sound("fanfare");
+  const given = new Set(), stage = app.querySelector(".stage");
+  const slaps = document.createElement("div");
+  slaps.className = "slaps"; stage.appendChild(slaps);
+  app.querySelectorAll(".sticker").forEach(b => b.addEventListener("click", () => {
+    const n = Number(b.dataset.n);
+    if (given.has(n)) given.delete(n);
+    else if (given.size < 3) { given.add(n); sound("pop"); }
+    else return flash("Three stickers is the most!");
+    b.setAttribute("aria-pressed", given.has(n));
+    slaps.innerHTML = [...given].map(k => `<span>${COMPLIMENTS[k].icon} ${esc(COMPLIMENTS[k].text)}</span>`).join("");
+    G.stickers[i] = [...given];
+  }));
+  G.stickers[i] = [];
   // at the end of the runway she stops and holds still, so the look is easy to see
   app.querySelector(".stage").addEventListener("animationend", e => {
     if (e.animationName === "strut") e.currentTarget.classList.remove("walking");
   });
   stars.forEach(s => s.addEventListener("click", () => {
-    picked = Number(s.dataset.n);
+    picked = Number(s.dataset.n); sound("star");
     stars.forEach((x, k) => x.classList.toggle("on", k < picked));
     next.disabled = false;
   }));
@@ -1555,6 +1644,7 @@ function resultsScreen() {
       ${doll(G.outfits[i])}
       <div class="nm">${esc(G.names[i])}</div>
       <div class="st" aria-label="${G.ratings[i]} stars">${stars(G.ratings[i])}</div>
+      <div class="got">${(G.stickers[i] || []).map(k => `<span>${COMPLIMENTS[k].icon} ${esc(COMPLIMENTS[k].text)}</span>`).join("")}</div>
       <div class="gain">+${earned[i].gain} points</div>
       <div class="why">${esc(earned[i].why)}</div>
       <div class="tot">Total ★ ${earned[i].total}</div>
@@ -1566,6 +1656,7 @@ function resultsScreen() {
     <div class="row2">${card(0)}${card(1)}</div>
     <p style="margin:0;text-align:center;font-size:18px">Theme was ${esc(G.theme)}</p>
     <div class="btnrow"><button class="btn" id="again">Play again</button><button class="btn mint" id="menu">Main menu</button><button class="btn sun" id="lab2">Spell Lab</button></div>`;
+  sound("win");
   document.getElementById("lab2").addEventListener("click", labScreen);
   document.getElementById("again").addEventListener("click", goHome);
   bindMenu(false);
