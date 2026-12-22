@@ -1,8 +1,8 @@
 // Saves the game on the device so it opens with no internet.
 // Online: the newest files are fetched every time, so edits show up on their own.
 // Offline (or slow wifi): the saved copy is used.
-const VERSION = "lily-dress-v3";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "fonts/baloo-2-latin-600-normal.woff2", "fonts/baloo-2-latin-800-normal.woff2", "fonts/nunito-latin-600-normal.woff2", "fonts/nunito-latin-800-normal.woff2"];
+const VERSION = "lily-dress-v4";
+const FILES = ["./", "index.html", "manifest.webmanifest", "lily.png", "lily-cheer.png", "lily-twirl.png", "lily-think.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "fonts/baloo-2-latin-600-normal.woff2", "fonts/baloo-2-latin-800-normal.woff2", "fonts/nunito-latin-600-normal.woff2", "fonts/nunito-latin-800-normal.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
