@@ -110,6 +110,9 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
 .groups .tab{background:var(--sun);font-size:19px}
 .groups .tab[aria-selected=true]{background:var(--ink);color:#fff}
 .subs .tab{font-size:16px;padding:3px 12px;border-width:2px}
+.theme{min-width:0}
+/* phones: a slimmer top row, so long theme names still fit */
+@media (max-width:420px){.top{gap:6px}.theme{font-size:17px;padding:6px 8px}.timer{width:54px;height:54px;font-size:19px}.top .plus{padding:6px 8px}}
 .btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .btn.mint{background:var(--mint);color:var(--ink)}
 .btn.small{min-height:44px;padding:6px 14px;font-size:18px}
@@ -163,13 +166,15 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
   radial-gradient(ellipse at 50% 0%,#fff6c9 0%,rgba(255,246,201,0) 60%),
   repeating-linear-gradient(90deg,#ff8cc4 0 28px,#ff6ab2 28px 56px)}
 .stage{overflow:hidden}
-.stage svg{height:100%;max-height:360px;transform-origin:50% 100%;animation:strut 7s linear infinite}
+.stage{align-items:flex-end}
+.stage>svg{height:100%;max-height:100%;transform-origin:50% 100%;animation:strut 7s linear infinite}
 @keyframes strut{
-  0%{opacity:0;transform:translateY(-40px) scale(.4)}
+  0%{opacity:0;transform:translateY(-68%) scale(.25)}
   8%{opacity:1}
   75%,92%{opacity:1;transform:translateY(0) scale(1)}
   100%{opacity:0;transform:translateY(0) scale(1)}
 }
+.reset{position:absolute;right:10px;bottom:8px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:4px 12px;font-size:14px;font-weight:800;min-height:44px;cursor:pointer}
 .hint{position:absolute;left:10px;bottom:8px;background:var(--sun);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:800}
 /* walking: legs and arms swing, body bobs */
 .legL,.legR,.armL,.armR{transform-box:view-box}
@@ -210,7 +215,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 12p
   .dress .opts{grid-column:2;grid-row:4;min-height:0;align-items:flex-start;overflow-y:auto}
   .dress #done,.dress .savebar{grid-column:2;grid-row:5}
   .dress .tabs{flex-wrap:wrap;overflow:visible}
-  .dollbox svg,.stage svg{max-height:640px}
+  .dollbox svg{max-height:640px}
   .wheelwrap{width:210px;height:210px}
   .swgrid .sw{width:40px;height:40px}
   .tab{font-size:20px}.subs .tab{font-size:18px}
@@ -401,6 +406,28 @@ function lilyOutfit() {
     hat: HATS.indexOf("Hair clips"), jacket: 1, bag: 1,
   });
 }
+// What a doll wears after "Start over": plain basics, no extras or makeup.
+const BASICS = {
+  top: "#fafafa", pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
+  bottom: "#9aa7c7", style: 0, shoes: "#fafafa", shoeStyle: 0,
+  hat: 0, held: 0, jacket: 0, bag: 0, lips: null, eyes: null, blush: null,
+};
+// The man starts with short hair, a tee and pants.
+const MAN_LOOK = () => ({ ...BASICS, hairStyle: HAIR_STYLES.indexOf("Pixie"), top: "#3c64e6", bottom: "#3a4266", shoes: "#282830" });
+
+// Switching to or from the man swaps the whole look, and remembers the one you had.
+const otherLooks = new WeakMap();
+function changeBody(o, body) {
+  const man = BODIES.indexOf("Man");
+  const wasMan = o.body === man, isMan = body === man;
+  if (wasMan !== isMan) {
+    const before = { ...o };
+    Object.assign(o, otherLooks.get(o) || (isMan ? MAN_LOOK() : {}), { skin: before.skin });
+    otherLooks.set(o, before);
+  }
+  o.body = body;
+}
+
 const startingOutfit = name => /^lily$/i.test(String(name).trim()) ? lilyOutfit() : defaultOutfit();
 
 function esc(s) {
@@ -734,7 +761,7 @@ function doll(o, zoom) {
   const iris = x => `<ellipse cx="${x}" cy="72" rx="6" ry="6.8" fill="#fff"/><ellipse cx="${x}" cy="72.6" rx="5" ry="6" fill="#4a2616"/><ellipse cx="${x}" cy="74.4" rx="3.6" ry="3.6" fill="#8a4f28"/><circle cx="${x}" cy="72.4" r="2.6" fill="#1c0e08"/>
     <circle cx="${x + 2}" cy="69.6" r="2.1" fill="#fff"/><circle cx="${x - 2}" cy="75" r="1" fill="#fff"/>`;
   const eyes = `${iris(88)}${iris(112)}
-    <path d="M81.5 69 Q87 62.5 94 68 M106 68 Q113 62.5 118.5 69 M82.5 68 L79.5 65.5 M117.5 68 L120.5 65.5" fill="none" stroke="#2c1810" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M81.5 69 Q87 62.5 94 68 M106 68 Q113 62.5 118.5 69${BODIES[o.body] === "Man" ? "" : " M82.5 68 L79.5 65.5 M117.5 68 L120.5 65.5"}" fill="none" stroke="#2c1810" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M98.5 79 Q100 80.6 101.8 79" fill="none" stroke="${tint(skin, -.3)}" stroke-width="1.6" stroke-linecap="round"/>`;
   const brows = `<path d="M82 61 Q88 57.5 94 60.5 M106 60.5 Q112 57.5 118 61" fill="none" stroke="#5a3a2a" stroke-width="2.2" stroke-linecap="round"/>`;
   const mouth = lip
@@ -1000,7 +1027,7 @@ function dressScreen(p, studio) {
   const tabsEl = document.getElementById("tabs");
   const optsEl = document.getElementById("opts");
 
-  function drawDoll() { dollbox.innerHTML = doll(o, cats[tab].zoom) + `<span class="hint">Tap to walk!</span>`; }
+  function drawDoll() { dollbox.innerHTML = doll(o, cats[tab].zoom) + `<span class="hint">Tap to walk!</span><button class="reset">Start over</button>`; }
 
   function drawTabs() {
     const g = cats[tab].group;
@@ -1023,7 +1050,8 @@ function dressScreen(p, studio) {
     optsEl.innerHTML = c.list.map((name, i) =>
       `<button class="pill" aria-pressed="${o[c.key] === i}" data-i="${i}">${esc(name)}</button>`).join("");
     optsEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-      o[c.key] = Number(b.dataset.i);
+      if (c.key === "body") changeBody(o, Number(b.dataset.i));
+      else o[c.key] = Number(b.dataset.i);
       drawDoll();
       optsEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
     }));
@@ -1151,7 +1179,20 @@ function dressScreen(p, studio) {
   drawDoll(); drawTabs(); drawOpts();
   bindMenu(!studio);
   let walkTimer = null;
-  dollbox.addEventListener("click", () => {
+  let resetArmed = null;
+  dollbox.addEventListener("click", e => {
+    const reset = e.target.closest(".reset");
+    if (reset) {
+      // two taps, so a stray finger doesn't undress the doll
+      if (!resetArmed) {
+        reset.textContent = "Sure?";
+        resetArmed = setTimeout(() => { resetArmed = null; drawDoll(); }, 2500);
+      } else {
+        clearTimeout(resetArmed); resetArmed = null;
+        Object.assign(o, BASICS); drawDoll(); drawOpts();
+      }
+      return;
+    }
     dollbox.classList.add("walking");
     clearTimeout(walkTimer);
     walkTimer = setTimeout(() => dollbox.classList.remove("walking"), 3500);
