@@ -368,7 +368,7 @@ const HAIR = [
 const HATS = ["None", "Crown", "Top Hat", "Halo", "Beanie", "Bow", "Hair clips", "Tiara", "Cat ears", "Flower crown", "Night cap", "Witch hat", "Earmuffs", "Space helmet", "Party hat"];
 
 // 6a. The bodies, and skin colors. How each body is drawn is in the doll part below.
-const BODIES = ["Woman", "Man", "Child"];
+const BODIES = ["Woman", "Man", "Child", "Boy"];
 const SKIN_TONES = [
   { name: "Porcelain", color: "#fde3cf" },
   { name: "Light",     color: "#f6d0ae" },
@@ -381,7 +381,8 @@ const SKIN_TONES = [
 ];
 
 // 6. Hairstyles. Each one is drawn in drawHairBack further down.
-const HAIR_STYLES = ["Long", "Bob", "Pixie", "Pigtails", "Ponytail", "Bun", "Curly", "Side bangs"];
+const HAIR_STYLES = ["Long", "Bob", "Pixie", "Pigtails", "Ponytail", "Bun", "Curly", "Side bangs",
+  "Short", "Side part", "Spiky", "Curly top", "Mohawk", "Buzz cut", "Bald"];
 
 // 7. Clothes choices. These are drawn in the doll part further down.
 const TOP_STYLES = ["Tee", "Tank", "Long sleeve", "Puff sleeves", "Three-quarter", "Bell sleeves", "Off-shoulder", "Strapless"];
@@ -504,14 +505,14 @@ const BASICS = {
   bottom: "#9aa7c7", style: 0, shoes: "#fafafa", shoeStyle: 0,
   hat: 0, held: 0, jacket: 0, bag: 0, wings: 0, art: 0, lips: null, eyes: null, blush: null,
 };
-// The man starts with short hair, a tee and pants.
-const MAN_LOOK = () => ({ ...BASICS, hairStyle: HAIR_STYLES.indexOf("Pixie"), top: "#3c64e6", bottom: "#3a4266", shoes: "#7d6f99" });
+// The man and boy start with short hair, a tee and pants.
+const MAN_LOOK = () => ({ ...BASICS, hairStyle: HAIR_STYLES.indexOf("Short"), top: "#3c64e6", bottom: "#3a4266", shoes: "#7d6f99" });
 
-// Switching to or from the man swaps the whole look, and remembers the one you had.
+const isGuy = body => ["Man", "Boy"].includes(BODIES[body]);
+// Switching to or from the man or boy swaps the whole look, and remembers the one you had.
 const otherLooks = new WeakMap();
 function changeBody(o, body) {
-  const man = BODIES.indexOf("Man");
-  const wasMan = o.body === man, isMan = body === man;
+  const wasMan = isGuy(o.body), isMan = isGuy(body);
   if (wasMan !== isMan) {
     const before = { ...o };
     Object.assign(o, otherLooks.get(o) || (isMan ? MAN_LOOK() : {}), { skin: before.skin });
@@ -660,7 +661,27 @@ function patternDef(name, id, ink) {
 }
 
 // The hair that sits behind the head. Each hairstyle is a little drawing.
+// Short cuts. Each one is just the hair on top of the head, so the ears and neck stay clear.
+// "d" is the outline, "extra" adds a parting or texture.
+const SHORT_HAIR = {
+  "Short": { d: "M68 68 C64 42 80 32 100 32 C120 32 136 42 132 68 L127 64 C126 56 122 52 116 50 Q100 56 84 50 C78 52 74 56 73 64Z" },
+  "Side part": { d: "M68 68 C62 40 80 29 102 30 C126 30 138 44 132 68 L127 63 C126 55 124 52 120 50 C106 56 92 54 84 44 C80 52 74 54 73 64Z",
+    extra: c => `<path d="M84 44 Q86 36 92 32 M92 45 Q108 46 122 40" fill="none" stroke="${tint(c, -.45)}" stroke-width="1.8" stroke-linecap="round"/>` },
+  "Spiky": { d: "M69 68 L66 50 L73 51 L69 35 L81 40 L82 23 L94 34 L102 19 L109 33 L121 23 L120 39 L133 36 L128 50 L135 52 L131 68 L127 62 L122 51 L112 54 L105 47 L96 54 L88 48 L78 54 L73 62Z" },
+  "Curly top": { d: "M69 68 C58 62 62 50 70 50 C62 38 76 30 84 35 C84 22 100 21 104 30 C112 20 128 28 122 38 C136 34 142 52 130 52 C138 58 138 64 131 68 L127 60 Q122 48 114 53 Q108 45 100 52 Q92 45 86 53 Q78 48 73 60Z" },
+  "Mohawk": { d: "M89 52 L84 36 L91 38 L90 20 L99 30 L106 14 L109 31 L118 24 L113 40 L118 41 L111 52 Q100 46 89 52Z", shaved: true },
+  "Buzz cut": { d: "M69 66 C67 44 82 36 100 36 C118 36 133 44 131 66 C126 52 116 47 100 47 C84 47 74 52 69 66Z", soft: .6 },
+  "Bald": { d: "" },   // no hair, just a shiny head
+};
+function drawShortHair(cut, c) {
+  if (!cut.d) return `<path d="M82 47 Q92 40 104 42" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".55"/>`;
+  const shade = cut.shaved ? `<path d="M69 66 C67 44 82 36 100 36 C118 36 133 44 131 66 C126 52 116 47 100 47 C84 47 74 52 69 66Z" fill="${c}" opacity=".3"/>` : "";
+  return `${shade}<path d="${cut.d}" fill="${c}" opacity="${cut.soft || 1}" stroke="${tint(c, -.45)}" stroke-width="1.5" stroke-linejoin="round"/>
+    ${cut.extra ? cut.extra(c) : ""}`;
+}
+
 function drawHairBack(style, c, ln) {
+  if (SHORT_HAIR[style]) return "";   // short cuts have nothing hanging behind
   const cap = `<path d="M64 70 Q64 22 100 22 Q136 22 136 70 L134 86 L66 86Z" fill="${c}" ${ln}/>`;
   const tie = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#ff4fa0" ${ln}/>`;
   const puffs = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${ln}/>`).join("") +
@@ -778,6 +799,7 @@ const BODY_SHAPES = {
   Woman: { sx: 0.96, sy: 1,    hs: 1,    waist: true },
   Man:   { sx: 1.14, sy: 1.05, hs: 1,    waist: false },
   Child: { sx: 0.74, sy: 0.74, hs: 1.32, waist: false },
+  Boy:   { sx: 0.74, sy: 0.74, hs: 1.32, waist: false },
 };
 
 // Mix a color toward white (amount above 0) or toward a deep plum (below 0).
@@ -943,7 +965,7 @@ function doll(o, zoom, bare) {
   const iris = x => `<ellipse cx="${x}" cy="72" rx="6" ry="6.8" fill="#fff"/><ellipse cx="${x}" cy="72.6" rx="5" ry="6" fill="#6e432c"/><ellipse cx="${x}" cy="74.4" rx="3.6" ry="3.6" fill="#8a4f28"/><circle cx="${x}" cy="72.4" r="2.6" fill="#4a2a1c"/>
     <circle cx="${x + 2}" cy="69.6" r="2.1" fill="#fff"/><circle cx="${x - 2}" cy="75" r="1" fill="#fff"/>`;
   const eyes = `${iris(88)}${iris(112)}
-    <path d="M81.5 69 Q87 62.5 94 68 M106 68 Q113 62.5 118.5 69${BODIES[o.body] === "Man" ? "" : " M82.5 68 L79.5 65.5 M117.5 68 L120.5 65.5"}" fill="none" stroke="#6b4a42" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M81.5 69 Q87 62.5 94 68 M106 68 Q113 62.5 118.5 69${isGuy(o.body) ? "" : " M82.5 68 L79.5 65.5 M117.5 68 L120.5 65.5"}" fill="none" stroke="#6b4a42" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M98.5 79 Q100 80.6 101.8 79" fill="none" stroke="${tint(skin, -.3)}" stroke-width="1.6" stroke-linecap="round"/>`;
   const brows = `<path d="M82 61 Q88 57.5 94 60.5 M106 60.5 Q112 57.5 118 61" fill="none" stroke="#5a3a2a" stroke-width="2.2" stroke-linecap="round"/>`;
   const mouth = lip
@@ -994,6 +1016,8 @@ function doll(o, zoom, bare) {
       <path d="M92 92 V110 Q100 117 108 110 V92Z" fill="${skin}" ${ln}/>${neckAbove}
       <circle cx="100" cy="68" r="31" fill="${skin}" ${ln}/>
       ${(() => {
+        const cut = SHORT_HAIR[HAIR_STYLES[o.hairStyle]];
+        if (cut) return drawShortHair(cut, hair);
         // the fringe: the top blends into the hair behind, only the bottom edge is outlined
         const edge = HAIR_STYLES[o.hairStyle] === "Side bangs"
           ? "M132 70 C128 54 122 48 113 44 C104 58 88 63 69 64"
@@ -1002,7 +1026,7 @@ function doll(o, zoom, bare) {
         return `<path d="${edge} C66 40 80 33 100 33 C120 33 134 40 132 ${side ? 70 : 68}Z" fill="${hair}"/>
           <path d="${edge}" fill="none" stroke="${tint(hair, -.45)}" stroke-width="1.5" stroke-linecap="round"/>`;
       })()}
-      <path d="M80 50 Q94 39 112 43" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".35"/>
+      ${SHORT_HAIR[HAIR_STYLES[o.hairStyle]] ? "" : `<path d="M80 50 Q94 39 112 43" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".35"/>`}
       ${["Long", "Side bangs"].includes(HAIR_STYLES[o.hairStyle])
         ? `<path d="M70 56 C60 86 60 118 68 140 C76 130 78 100 74 68Z M130 56 C140 86 140 118 132 140 C124 130 122 100 126 68Z" fill="${hair}" ${ln}/>` : ""}
       <g clip-path="url(#hd${u})">${cheeks}${lids}</g>
