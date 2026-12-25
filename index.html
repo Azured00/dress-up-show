@@ -366,7 +366,7 @@ const HAIR = [
 // 5. The hat names. Each hat is drawn in the drawHat part further down.
 //    Want a new hat? Add its name here, then draw it in drawHat!
 const HATS = ["None", "Crown", "Top Hat", "Halo", "Beanie", "Bow", "Hair clips", "Tiara", "Cat ears", "Flower crown", "Night cap", "Witch hat", "Earmuffs", "Space helmet", "Party hat",
-  "Ball cap", "Cowboy hat", "Pirate hat", "Sun hat", "Headphones", "Bunny ears", "Chef hat", "Sunglasses"];
+  "Ball cap", "Cowboy hat", "Pirate hat", "Sun hat", "Headphones", "Bunny ears", "Chef hat", "Sunglasses", "Santa hat"];
 
 // 6a. The bodies, and skin colors. How each body is drawn is in the doll part below.
 const BODIES = ["Woman", "Man", "Child", "Boy"];
@@ -391,8 +391,10 @@ const PATTERNS   = ["Plain", "Stripes", "Dots", "Hearts", "Stars"];
 const MATERIALS  = ["Cotton", "Denim", "Satin", "Sparkle", "Fuzzy", "Knit", "Leather", "Velvet"];
 const NECKLINES  = ["Round", "V-neck", "Collar", "Turtleneck"];
 const LENGTHS    = ["Regular", "Cropped", "Tunic"];
-const STYLES     = ["Pants", "Skirt", "Dress", "Ruffle dress"];
-const SHOE_STYLES = ["Plain", "Star sneakers"];
+const STYLES     = ["Pants", "Skirt", "Dress", "Ruffle dress",
+  "Shorts", "Jeans", "Cargo pants", "Long skirt", "Pleated skirt", "Tutu", "Santa skirt", "Santa pants"];
+const SHIRTS     = ["Classic", "Hoodie", "Button-up", "Jersey", "Rainbow tee", "Heart tee", "Santa coat"];
+const SHOE_STYLES = ["Plain", "Star sneakers", "Boots", "High tops", "Sandals", "Mary Janes", "Santa boots"];
 const JACKETS    = ["None", "Jacket"];
 const BAGS       = ["None", "Heart bag"];
 
@@ -488,7 +490,7 @@ function defaultOutfit() {
     top: pick(0), pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
     bottom: pick(8), style: 0, shoes: "#a996cc",
     hat: 0, held: 0, heldColor: pick(0), lips: null, eyes: null, blush: null,
-    shoeStyle: 0, jacket: 0, jacketColor: "#b9a2e8", bag: 0, bagColor: "#f7a8cc", wings: 0, art: 0,
+    shirt: 0, shoeStyle: 0, jacket: 0, jacketColor: "#b9a2e8", bag: 0, bagColor: "#f7a8cc", wings: 0, art: 0,
   };
 }
 
@@ -504,7 +506,7 @@ function lilyOutfit() {
 // What a doll wears after "Start over": plain basics, no extras or makeup.
 const BASICS = {
   top: "#fafafa", pattern: 0, material: 0, sleeves: 0, neckline: 0, length: 0,
-  bottom: "#9aa7c7", style: 0, shoes: "#fafafa", shoeStyle: 0,
+  shirt: 0, bottom: "#9aa7c7", style: 0, shoes: "#fafafa", shoeStyle: 0,
   hat: 0, held: 0, jacket: 0, bag: 0, wings: 0, art: 0, lips: null, eyes: null, blush: null,
 };
 // The man and boy start with short hair, a tee and pants.
@@ -535,6 +537,8 @@ function esc(s) {
 function drawHat(name) {
   const edge = `stroke="#8a72ad" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
   switch (name) {
+    case "Santa hat":
+      return `<path d="M72 42 Q80 6 108 8 Q138 10 148 48 Q132 30 124 30 L128 42Z" fill="#d9303c" ${edge}/><rect x="66" y="36" width="68" height="13" rx="6.5" fill="#fff" ${edge}/><circle cx="149" cy="52" r="9" fill="#fff" ${edge}/>`;
     case "Ball cap":
       return `<path d="M68 48 Q68 18 100 18 Q132 18 132 48Z" fill="#4a8ff0" ${edge}/><path d="M98 46 Q140 38 158 52 Q132 56 98 50Z" fill="#3a6fd0" ${edge}/><circle cx="100" cy="18" r="4" fill="#3a6fd0" ${edge}/>`;
     case "Cowboy hat":
@@ -869,13 +873,18 @@ function inkOutlines(svg) {
   });
 }
 
+const PANTS = ["Pants", "Shorts", "Jeans", "Cargo pants", "Santa pants"];
+const SANTA_RED = "#d9303c";
+
 // zoom = true shows just the face, so makeup is easy to see.
 function doll(o, zoom, bare) {
   const u = ++dollUid;
-  const skin = o.skin, top = o.top, bot = o.bottom, shoe = o.shoes, hair = o.hair;
+  const shirt = SHIRTS[o.shirt] || "Classic", santaCoat = shirt === "Santa coat";
+  const skin = o.skin, top = santaCoat ? SANTA_RED : o.top, bot = /^Santa/.test(STYLES[o.style]) ? SANTA_RED : o.bottom, shoe = o.shoes, hair = o.hair;
   const lip = o.lips, shadow = o.eyes, blush = o.blush;
-  const shape = STYLES[o.style], sleeves = TOP_STYLES[o.sleeves], pat = PATTERNS[o.pattern];
-  const mat = MATERIALS[o.material], neck = NECKLINES[o.neckline], len = LENGTHS[o.length];
+  const shape = STYLES[o.style], sleeves = santaCoat || shirt === "Hoodie" ? "Long sleeve" : TOP_STYLES[o.sleeves], pat = santaCoat ? "Plain" : PATTERNS[o.pattern];
+  const pants = PANTS.includes(shape);
+  const mat = santaCoat ? "Cotton" : MATERIALS[o.material], neck = santaCoat ? "Round" : NECKLINES[o.neckline], len = santaCoat ? "Regular" : LENGTHS[o.length];
   const B = BODY_SHAPES[BODIES[o.body]] || BODY_SHAPES.Woman;
   const ln = `stroke="#8a72ad" stroke-width="2" stroke-linejoin="round"`;
 
@@ -893,7 +902,8 @@ function doll(o, zoom, bare) {
   const ruffle = shape === "Ruffle dress";
   const jacket = JACKETS[o.jacket] === "Jacket", jc = o.jacketColor;
   const sleeveFill = jacket ? jc : top;
-  const sneakers = SHOE_STYLES[o.shoeStyle] === "Star sneakers";
+  const shoeKind = SHOE_STYLES[o.shoeStyle];
+  const sneakers = shoeKind === "Star sneakers";
   const hem = { Regular: 194, Cropped: 160, Tunic: 228 }[len];
   function sides(h) {
     if (B.waist) {
@@ -947,11 +957,29 @@ function doll(o, zoom, bare) {
     const [px, py] = along(side, .14);
     const shape = puff ? `<ellipse cx="${px}" cy="${py}" rx="13" ry="11" transform="rotate(${side ? 35 : -35} ${px} ${py})" fill="${sleeveFill}" ${ln}/>`
       : `<path d="${sleevePath(side)}" fill="${sleeveFill}" ${ln}/>${jacket ? "" : overlay("ca" + side)}`;
-    return `<g class="${side ? "armR" : "armL"}">${shape}</g>`;
+    const [cx, cy] = along(side, .9);
+    const cuff = santaCoat && !jacket ? `<ellipse cx="${cx}" cy="${cy}" rx="9" ry="6" transform="rotate(${side ? -24 : 24} ${cx} ${cy})" fill="#fff" ${ln}/>` : "";
+    return `<g class="${side ? "armR" : "armL"}">${shape}${cuff}</g>`;
   };
   // what she holds goes in front of the body, and moves with the right arm
   const holding = () => `<g class="armR">${drawHeld(HELD[o.held], o.heldColor, ln)}</g>`;
   const armClip = side => cut ? `<clipPath id="ca${side}${u}"><path d="${sleevePath(side)}"/></clipPath>` : "";
+
+  // ---- shirt designs, drawn on top of the shirt ----
+  const trim = isLight(top) ? "#8a72ad" : "#ffffff";
+  const line = d => `<path d="${d}" fill="none" stroke="${trim}" stroke-width="2.2" stroke-linecap="round"/>`;
+  const dots = (ys, fill, r) => ys.map(y => `<circle cx="100" cy="${y}" r="${r}" fill="${fill}" stroke="#8a72ad" stroke-width="1"/>`).join("");
+  const shirtArt = {
+    "Hoodie": () => `<path d="M82 111 Q76 130 100 136 Q124 130 118 111 Q100 126 82 111Z" fill="${top}" ${ln}/>${line("M94 132 L92 156 M106 132 L108 156")}
+      <path d="M80 170 H120 L126 190 H74Z" fill="none" stroke="#8a72ad" stroke-width="2" stroke-linejoin="round"/>`,
+    "Button-up": () => `<path d="M93 112 L100 128 L84 123Z M107 112 L100 128 L116 123Z" fill="#fff" ${ln}/>${line("M100 128 V192")}${dots([140, 154, 168, 182], "#fff", 2.5)}`,
+    "Jersey": () => `${line("M74 126 H92 M108 126 H126 M70 186 H130")}<text x="100" y="168" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="bold" fill="${trim}">7</text>`,
+    "Rainbow tee": () => ["#eb4040", "#ffcf3f", "#32aa64", "#4a8ff0"].map((f, i) => `<path d="M${78 + i * 5} 168 A${22 - i * 5} ${22 - i * 5} 0 0 1 ${122 - i * 5} 168" fill="none" stroke="${f}" stroke-width="5"/>`).join(""),
+    "Heart tee": () => `<path d="M100 172 C76 154 86 134 100 147 C114 134 124 154 100 172Z" fill="#ff4f8b" stroke="#fff" stroke-width="3"/>`,
+    "Santa coat": () => `<rect x="95" y="116" width="10" height="76" fill="#fff" ${ln}/><rect x="67" y="166" width="66" height="11" fill="#35303f"/><rect x="92" y="164" width="16" height="15" rx="2" fill="#ffcf3f" ${ln}/>
+      <rect x="${B.waist ? 60 : 66}" y="188" width="${B.waist ? 80 : 68}" height="11" rx="5.5" fill="#fff" ${ln}/><path d="M80 112 Q100 130 120 112" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`,
+  }[shirt];
+  const shirtExtra = shirtArt ? shirtArt() : "";
 
   // ---- neckline ----
   let neckBelow = "", neckAbove = "";
@@ -961,18 +989,35 @@ function doll(o, zoom, bare) {
 
   // ---- legs ----
   const legY = shape === "Dress" ? 268 : 246, legH = shape === "Dress" ? 24 : 46;
-  const foot = x => sneakers
+  const plainFoot = x => sneakers
     ? `<rect x="${x - 9}" y="278" width="18" height="13" rx="4" fill="#fff" ${ln} stroke-width="2"/>
        <path d="M${x - 18} 300 Q${x - 18} 285 ${x} 286 Q${x + 18} 285 ${x + 18} 300Z" fill="${shoe}" ${ln}/>
        <rect x="${x - 19}" y="299" width="38" height="7" rx="3.5" fill="#fff" ${ln} stroke-width="2.5"/>
        <path d="M${x - 5} 290 L${x + 5} 294 M${x + 5} 290 L${x - 5} 294" stroke="#ff8fc4" stroke-width="2" stroke-linecap="round"/>
        <path d="M${x + 11} 291 l1.3 2.8 3 .3 -2.3 2 .7 3 -2.7 -1.6 -2.7 1.6 .7 -3 -2.3 -2 3 -.3z" fill="#ffe146"/>`
     : `<ellipse cx="${x}" cy="296" rx="18" ry="9" fill="${shoe}" ${ln}/>`;
-  const leg = (cls, px, sx, fx) => shape === "Pants"
-    ? `<g class="${cls}"><rect x="${px}" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/>${foot(fx)}</g>`
+  const boot = (x, fill, fur) => `<path d="M${x - 11} 266 H${x + 11} V290 Q${x + 18} 293 ${x + 18} 304 H${x - 18} Q${x - 18} 293 ${x - 11} 290Z" fill="${fill}" ${ln}/>` +
+    (fur ? `<rect x="${x - 14}" y="262" width="28" height="10" rx="5" fill="#fff" ${ln}/>` : "");
+  const foot = x => shoeKind === "Boots" ? boot(x, shoe)
+    : shoeKind === "Santa boots" ? boot(x, "#35303f", true)
+    : shoeKind === "High tops" ? `<path d="M${x - 11} 274 H${x + 11} V288 Q${x + 18} 291 ${x + 18} 300 H${x - 18} Q${x - 18} 291 ${x - 11} 288Z" fill="${shoe}" ${ln}/><rect x="${x - 19}" y="299" width="38" height="7" rx="3.5" fill="#fff" ${ln}/><path d="M${x - 5} 279 L${x + 5} 284 M${x + 5} 279 L${x - 5} 284 M${x - 5} 287 H${x + 5}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`
+    : shoeKind === "Sandals" ? `<ellipse cx="${x}" cy="296" rx="14" ry="8" fill="${skin}" ${ln}/><rect x="${x - 18}" y="300" width="36" height="6" rx="3" fill="${shoe}" ${ln}/><path d="M${x - 13} 292 Q${x} 302 ${x + 13} 292" fill="none" stroke="${shoe}" stroke-width="5" stroke-linecap="round"/>`
+    : shoeKind === "Mary Janes" ? `<ellipse cx="${x}" cy="297" rx="17" ry="9" fill="${shoe}" ${ln}/><ellipse cx="${x}" cy="293" rx="9" ry="4" fill="${skin}"/><path d="M${x - 10} 291 Q${x} 286 ${x + 10} 291" fill="none" stroke="${shoe}" stroke-width="4"/><circle cx="${x + 9}" cy="291" r="2.2" fill="#fff"/>`
+    : plainFoot(x);
+  const short = shape === "Shorts";
+  const trouserH = short ? 46 : 106;
+  // the extras on each trouser leg: stitching, pockets or fur cuffs
+  const legTrim = px => shape === "Jeans" ? `<path d="M${px + 5} 192 V286 M${px + 3} 282 H${px + 26}" fill="none" stroke="#ffcf3f" stroke-width="1.5" stroke-dasharray="4 3"/>`
+    : shape === "Cargo pants" ? `<rect x="${px + (px < 100 ? 0 : 13)}" y="226" width="16" height="20" rx="3" fill="${bot}" ${ln}/><path d="M${px + (px < 100 ? 0 : 13)} 232 h16" ${ln}/>`
+    : shape === "Santa pants" ? `<rect x="${px - 2}" y="268" width="33" height="11" rx="5.5" fill="#fff" ${ln}/>` : "";
+  const trousers = px => `<rect x="${px}" y="186" width="29" height="${trouserH}" rx="9" fill="${bot}" ${ln}/>${legTrim(px)}`;
+  const bareLeg = sx => `<path d="M${sx - 1} ${legY} h17 Q${sx + 17} ${legY + legH * .45} ${sx + 12.5} ${legY + legH} h-10 Q${sx - 2} ${legY + legH * .45} ${sx - 1} ${legY}Z" fill="${skin}" ${ln}/>`;
+  const leg = (cls, px, sx, fx) => pants
+    ? `<g class="${cls}">${short && !bare ? `<rect x="${sx - 1}" y="222" width="17" height="70" rx="7" fill="${skin}" ${ln}/>` : ""}${trousers(px)}${foot(fx)}</g>`
     : bare ? `<g class="${cls}">${foot(fx)}</g>`
-    : `<g class="${cls}"><path d="M${sx - 1} ${legY} h17 Q${sx + 17} ${legY + legH * .45} ${sx + 12.5} ${legY + legH} h-10 Q${sx - 2} ${legY + legH * .45} ${sx - 1} ${legY}Z" fill="${skin}" ${ln}/>${foot(fx)}</g>`;
+    : `<g class="${cls}">${bareLeg(sx)}${foot(fx)}</g>`;
   const legL = leg("legL", 70, 78, 85), legR = leg("legR", 101, 107, 115);
+  const waistBand = pants ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : "";
 
   // Ruffle dress: three layers with lace. The bottom layer is a cousin of the middle color.
   const tier = (y1, y2, w1, w2, fill) => {
@@ -985,7 +1030,15 @@ function doll(o, zoom, bare) {
   const third = hsvToHex({ ...hsv, h: (hsv.h + 255) % 360 });
   const skirt = shape === "Skirt" ? `<path d="M66 184 L134 184 L154 254 L46 254Z" fill="${bot}" ${ln}/>`
     : shape === "Dress" ? `<path d="M64 184 L136 184 L162 272 L38 272Z" fill="${bot}" ${ln}/>`
-    : ruffle ? tier(218, 248, 47, 62, third) + tier(200, 230, 41, 54, bot) + tier(182, 212, 36, 46, top) : "";
+    : ruffle ? tier(218, 248, 47, 62, third) + tier(200, 230, 41, 54, bot) + tier(182, 212, 36, 46, top)
+    : shape === "Long skirt" ? `<path d="M67 184 L133 184 L154 286 Q100 296 46 286Z" fill="${bot}" ${ln}/>`
+    : shape === "Pleated skirt" ? `<path d="M66 184 L134 184 L154 254 L46 254Z" fill="${bot}" ${ln}/><path d="M80 190 L68 253 M90 190 L84 253 M100 190 V253 M110 190 L116 253 M120 190 L132 253" stroke="#8a72ad" stroke-width="2" stroke-linecap="round"/><rect x="66" y="182" width="68" height="10" rx="4" fill="${bot}" ${ln}/>`
+    : shape === "Tutu" ? [[250, 62, .7], [238, 56, .85], [226, 48, 1]].map(([y, w, a]) => {
+        let d = `M66 184 L134 184 L${100 + w} ${y}`;
+        for (let k = 0; k < 8; k++) d += ` q${-w / 8} 11 ${-w / 4} 0`;
+        return `<path d="${d}Z" fill="${bot}" fill-opacity="${a}" ${ln}/>`;
+      }).join("") + `<rect x="66" y="182" width="68" height="10" rx="4" fill="${bot}" ${ln}/>`
+    : shape === "Santa skirt" ? `<path d="M66 184 L134 184 L156 250 L44 250Z" fill="${bot}" ${ln}/><rect x="40" y="244" width="120" height="15" rx="7.5" fill="#fff" ${ln}/><rect x="66" y="182" width="68" height="11" rx="3" fill="#35303f"/><rect x="92" y="180" width="16" height="15" rx="2" fill="#ffcf3f" ${ln}/>` : "";
 
   // Jacket, waist bow and bag go over the shirt.
   const half = d => `<path d="${d}" fill="${jc}" ${ln}/>`;
@@ -1025,16 +1078,15 @@ function doll(o, zoom, bare) {
   if (bare) {
     // bare = true draws every piece of clothing; a part name draws just that one
     const want = part => bare === true || bare === part;
-    const hem = { "Pants": [32, 200], "Skirt": [48, 232], "Dress": [53, 240], "Ruffle dress": [53, 232] }[shape];
+    const hem = pants ? [32, 200] : [52, 232];
     const tabs = bare !== true ? [] : [[72, 122, -1], [128, 122, 1], [100 - hem[0], hem[1], -1], [100 + hem[0], hem[1], 1]];
-    const waist = shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : "";
-    const pants = shape === "Pants" ? `<rect x="70" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/><rect x="101" y="186" width="29" height="106" rx="9" fill="${bot}" ${ln}/>` : "";
+    const lowerHalf = pants ? trousers(70) + trousers(101) + waistBand : "";
     return inkOutlines(`<svg viewBox="0 0 200 320" role="img" aria-label="Clothes"><defs>${patternDef(pat, "pt" + u, ink)}${materialDef(mat, "mt" + u)}${cutFilter("cut" + u)}
       <clipPath id="cb${u}"><path d="${garment}"/></clipPath>${armClip(0)}${armClip(1)}</defs>
       <g filter="url(#cut${u})"><g transform="${bodyT}"><g class="art">${tabs.map(paperTab).join("")}
         ${want("wings") ? drawWings(WINGS[o.wings]) : ""}
-        ${want("bottom") ? pants + waist + skirt : ""}${want("shoes") ? foot(85) + foot(115) : ""}
-        ${want("top") ? `<path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckAbove}` : ""}
+        ${want("bottom") ? lowerHalf + skirt : ""}${want("shoes") ? foot(85) + foot(115) : ""}
+        ${want("top") ? `<path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${shirtExtra}${neckAbove}` : ""}
         ${want("bottom") ? bow : ""}${want("jacket") ? coat : ""}${want("top") || (bare === "jacket" && jacket) ? sleeve(0) + sleeve(1) : ""}
         ${want("held") ? drawHeld(HELD[o.held], o.heldColor, ln) : ""}${want("bag") ? bag : ""}${want("top") ? artOnShirt(o.art, 80, 128, 40) : ""}
         ${want("hat") ? `<g transform="${headT}">${drawHat(HATS[o.hat])}</g>` : ""}
@@ -1057,10 +1109,10 @@ function doll(o, zoom, bare) {
     <g class="fig"><g filter="url(#cut${u})"><g class="wear" transform="${bodyT}">
     <g transform="${headT}">${drawHairBack(HAIR_STYLES[o.hairStyle], hair, ln)}</g>
     ${drawWings(WINGS[o.wings])}
-    ${legL}${legR}${shape === "Pants" ? `<path d="M68 184 H132 L131 206 Q116 202 101 210 L99 210 Q84 202 69 206Z" fill="${bot}" ${ln}/>` : ""}${skirt}
+    ${legL}${legR}${waistBand}${skirt}
     ${arm(0)}${arm(1)}
     <path d="${torso}" fill="${skin}" ${ln}/>
-    <path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckBelow}
+    <path d="${garment}" fill="${top}" ${ln}/>${overlay("cb")}${neckBelow}${shirtExtra}
     ${bow}${coat}${sleeve(0)}${sleeve(1)}
     <g class="face" transform="${headT}">
       <path d="M92 92 V110 Q100 117 108 110 V92Z" fill="${skin}" ${ln}/>${neckAbove}
@@ -1167,7 +1219,7 @@ function drawingPad(onSave) {
 // ----- the closet: clothes designs saved on this device -----
 const CLOSET_KEY = "lily-dress-closet-v1";
 // These are the parts of an outfit that count as "clothes". Body, skin, hair and makeup are not saved.
-const CLOTHES = ["top", "pattern", "material", "sleeves", "neckline", "length", "bottom", "style", "shoes", "hat", "held", "heldColor", "shoeStyle", "jacket", "jacketColor", "bag", "bagColor", "wings", "art"];
+const CLOTHES = ["top", "pattern", "material", "sleeves", "neckline", "length", "shirt", "bottom", "style", "shoes", "hat", "held", "heldColor", "shoeStyle", "jacket", "jacketColor", "bag", "bagColor", "wings", "art"];
 let closet = [];
 try { closet = JSON.parse(localStorage.getItem(CLOSET_KEY)); } catch (e) { closet = []; }
 if (!Array.isArray(closet)) closet = [];
@@ -1178,7 +1230,7 @@ function saveCloset() {
 
 // Make sure a saved design still fits the lists above (in case Lily changed them).
 function cleanClothes(o) {
-  const lists = { pattern: PATTERNS, material: MATERIALS, sleeves: TOP_STYLES, neckline: NECKLINES, length: LENGTHS, style: STYLES, hat: HATS, held: HELD, shoeStyle: SHOE_STYLES, jacket: JACKETS, bag: BAGS, wings: WINGS };
+  const lists = { pattern: PATTERNS, material: MATERIALS, sleeves: TOP_STYLES, neckline: NECKLINES, length: LENGTHS, shirt: SHIRTS, style: STYLES, hat: HATS, held: HELD, shoeStyle: SHOE_STYLES, jacket: JACKETS, bag: BAGS, wings: WINGS };
   for (const k in lists) if (!(o[k] in lists[k])) o[k] = 0;
   for (const k of ["top", "bottom", "shoes", "heldColor", "jacketColor", "bagColor"]) if (typeof o[k] !== "string" || o[k][0] !== "#") o[k] = COLORS[0].color;
   if (o.art && !drawings.some(d => d.id === o.art)) o.art = 0;
@@ -1457,11 +1509,11 @@ function passScreen(next) {
 
 // studio = true is the Design Studio: one doll, no timer, save clothes to the closet.
 // Which menus show paper pieces, and which part of the drawing each one is.
-const PIECE_PARTS = { sleeves: "top", style: "bottom", shoeStyle: "shoes", jacket: "jacket", bag: "bag", wings: "wings", hat: "hat", held: "held" };
+const PIECE_PARTS = { shirt: "top", sleeves: "top", style: "bottom", shoeStyle: "shoes", jacket: "jacket", bag: "bag", wings: "wings", hat: "hat", held: "held" };
 
 // A small cut-out of one choice, in the colors she has on now.
 function pieceArt(o, key, i) {
-  const look = { ...o, body: 0, hat: 0, held: 0, wings: 0, bag: 0, jacket: 0, pattern: key === "sleeves" ? o.pattern : 0, [key]: i };
+  const look = { ...o, body: 0, hat: 0, held: 0, wings: 0, bag: 0, jacket: 0, shirt: 0, pattern: key === "sleeves" ? o.pattern : 0, [key]: i };
   return doll(look, false, PIECE_PARTS[key]);
 }
 // Zoom each cut-out to fit what's drawn, and give it a tab on each side.
@@ -1478,10 +1530,10 @@ function fitPieces(root) {
 // Tabs that appear on a piece as it goes on, then fold back behind it.
 function foldTabs(box, o, key) {
   const shape = STYLES[o.style];
-  const half = { "Pants": 30, "Skirt": 45, "Dress": 50, "Ruffle dress": 50 }[shape];
-  const y = shape === "Pants" ? 200 : 232;
+  const half = PANTS.includes(shape) ? 30 : 48;
+  const y = PANTS.includes(shape) ? 200 : 232;
   const spots = {
-    sleeves: [[70, 124], [130, 124]], jacket: [[70, 150], [130, 150]], style: [[100 - half, y], [100 + half, y]],
+    shirt: [[70, 150], [130, 150]], sleeves: [[70, 124], [130, 124]], jacket: [[70, 150], [130, 150]], style: [[100 - half, y], [100 + half, y]],
     shoeStyle: [[68, 298], [132, 298]], hat: [[78, 44], [122, 44]], held: [[136, 194], [156, 194]],
     bag: [[118, 212], [150, 212]], wings: [[36, 110], [164, 110]],
   }[key];
@@ -1542,6 +1594,7 @@ function dressScreen(p, studio) {
     { group: "Me", key: "body", label: "Body", kind: "list", list: BODIES },
     { group: "Me", key: "skin", label: "Skin", kind: "color", swatches: SKIN_TONES },
     { group: "Top", key: "top", label: "Color", kind: "color", swatches: COLORS },
+    { group: "Top", key: "shirt", label: "Shirt", kind: "list", list: SHIRTS },
     { group: "Top", key: "pattern", label: "Pattern", kind: "list", list: PATTERNS },
     { group: "Top", key: "material", label: "Fabric", kind: "list", list: MATERIALS },
     { group: "Top", key: "sleeves", label: "Sleeves", kind: "list", list: TOP_STYLES },
