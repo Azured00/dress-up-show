@@ -220,6 +220,7 @@ input[type=text]{border:3px solid var(--edge);border-radius:14px;padding:10px 12
 .got span{font-size:13px}
 .mute{min-width:48px;font-size:20px}
 .center .mute{position:fixed;top:10px;right:10px}
+.center .refresh{position:fixed;top:10px;left:10px;min-width:48px;font-size:22px}
 @media (max-width:420px){.stickers{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;flex:none;padding:2px}.sticker{flex:none}}
 /* paper pieces to drag onto the doll */
 .piece{flex:none;width:104px;background:#fff;border:3px solid var(--edge);border-radius:14px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:grab;font-size:13px;font-weight:800;touch-action:pan-x}
@@ -1423,6 +1424,7 @@ function startScreen() {
     <div class="center">
       <img class="star-pic" src="lily.png" alt="Lily waving" width="362" height="900">
       ${MUTE_BUTTON()}
+      <button class="plus refresh" id="refresh" aria-label="Get the newest game">↻</button>
       <h1>Lily's<br>Dress Up Show</h1>
       <p style="font-size:18px;margin:0">Two players, one screen. Dress up, strut the runway, win the stars!</p>
       <div class="names card">
@@ -1486,6 +1488,12 @@ function startScreen() {
   document.getElementById("lab").addEventListener("click", () => {
     G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
     labScreen();
+  });
+  // Loads the newest game. Points and designs stay; the names and timer are kept too.
+  document.getElementById("refresh").addEventListener("click", () => {
+    if (!navigator.onLine) return flash("No internet right now");
+    try { sessionStorage.setItem("lily-dress-refresh", JSON.stringify({ names: [n0.value, n1.value], time: G.time })); } catch (e) { /* names just go back to normal */ }
+    location.reload();
   });
   document.getElementById("play").addEventListener("click", () => {
     G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
@@ -2212,8 +2220,11 @@ function boot(saved) {
   history.replaceState(null, "");
   startScreen();
 }
+// after the refresh button, put the names and timer back
+let kept = null;
+try { kept = JSON.parse(sessionStorage.getItem("lily-dress-refresh")); sessionStorage.removeItem("lily-dress-refresh"); } catch (e) { /* nothing kept */ }
 window.claude?.hot?.snapshot(() => ({ names: G.names, time: G.time }));
-if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? kept ?? {});
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
