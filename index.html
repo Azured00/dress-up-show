@@ -1418,6 +1418,13 @@ function bindMute() {
 const timeLabel = s => s === 0 ? "No timer" : s < 120 ? `${s}s` : `${s / 60} min`;
 const clock = sec => sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : String(sec);
 
+// A random theme, except the first game on Christmas Day is always Christmas.
+let playedChristmas = false;
+function pickTheme(today = new Date()) {
+  if (today.getMonth() === 11 && today.getDate() === 25 && !playedChristmas) { playedChristmas = true; return "Christmas"; }
+  return THEMES[Math.floor(Math.random() * THEMES.length)];
+}
+
 function startScreen() {
   enterScreen("start");
   app.innerHTML = `
@@ -1498,7 +1505,7 @@ function startScreen() {
   document.getElementById("play").addEventListener("click", () => {
     G.names = [n0.value.trim() || "Player 1", n1.value.trim() || "Player 2"];
     G.outfits = G.names.map(startingOutfit);
-    G.theme = THEMES[Math.floor(Math.random() * THEMES.length)];
+    G.theme = pickTheme();
     G.ratings = [null, null]; G.stickers = [[], []];
     dressScreen(0);
   });
