@@ -62,6 +62,9 @@ input[type=text]{border:3px solid var(--edge);border-radius:14px;padding:10px 12
 /* a small picture of her in the corner of the runway and the Spell Lab */
 .stage,.labstage{position:relative}
 .buddy{position:absolute;left:4px;bottom:4px;height:46%;max-height:300px;width:auto;pointer-events:none}
+/* Harper, Lily's dog, sits in the other corner and hops when the doll walks */
+.harper{position:absolute;right:6px;bottom:6px;height:28%;max-height:190px;width:auto;pointer-events:none;transform-origin:50% 100%}
+.walking .harper,.harper.walking{animation:hop var(--walk,.8s) ease-in-out infinite}
 /* "safe" keeps the top reachable when the screen is too short for everything */
 .center{justify-content:safe center}
 </style>
@@ -233,7 +236,7 @@ input[type=text]{border:3px solid var(--edge);border-radius:14px;padding:10px 12
 .walking .fig{animation:hop var(--walk,.8s) ease-in-out infinite}
 @keyframes hop{0%,50%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-9px) rotate(-4deg)}75%{transform:translateY(-9px) rotate(4deg)}}
 /* her photos-style pictures get the same white sticker edge */
-.buddy,.star-pic{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(1px 4px 3px rgba(138,114,173,.3))}
+.buddy,.star-pic,.harper{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(1px 4px 3px rgba(138,114,173,.3))}
 /* dressing table: dotted craft paper with strips of tape */
 .dollbox{background:radial-gradient(#d6c4f2 1.6px,transparent 2px) 0 0/18px 18px,#fffdf6}
 .dollbox::before,.dollbox::after{content:"";position:absolute;top:-6px;width:74px;height:22px;background:rgba(255,207,63,.75);transform:rotate(-24deg);left:-16px;pointer-events:none}
@@ -1763,7 +1766,7 @@ function runwayScreen(i) {
       <div class="theme"><small>Theme</small>${esc(G.theme)}</div>
       ${MUTE_BUTTON()}
     </div>
-    <div class="stage walking"${BACKDROPS[G.theme] ? ` style="background:url(${BACKDROPS[G.theme]}) center bottom / cover"` : ""}>${doll(G.outfits[i])}${/^lily$/i.test(G.names[i].trim()) ? `<img class="buddy" src="lily-twirl.png" alt="">` : ""}</div>
+    <div class="stage walking"${BACKDROPS[G.theme] ? ` style="background:url(${BACKDROPS[G.theme]}) center bottom / cover"` : ""}>${doll(G.outfits[i])}${/^lily$/i.test(G.names[i].trim()) ? `<img class="buddy" src="lily-twirl.png" alt=""><img class="harper" src="harper.svg" alt="Harper the dog">` : ""}</div>
     <h2 style="text-align:center">${esc(G.names[i])} on the runway!</h2>
     <p style="margin:0;text-align:center;font-size:18px">${esc(G.names[rater])}, how many stars?</p>
     <div class="stars" id="stars">
@@ -2021,7 +2024,12 @@ function labScreen() {
       if (s.t === "set") { o[s.part] = s.color; dollEl.innerHTML = doll(o); }
       else if (s.t === "wear") { o[s.part] = s.index; dollEl.innerHTML = doll(o); sound("snap"); await labWait(350); }
       else if (s.t === "speed") { G.labSpeed = s.n; dollEl.style.setProperty("--walk", walkSecs(s.n)); }
-      else for (let i = 0; i < s.times; i++) await labAct(s.spell, dollEl);
+      else {
+        // Harper does every trick with her
+        const dog = document.getElementById("harper");
+        dog.style.setProperty("--walk", walkSecs(G.labSpeed));
+        for (let i = 0; i < s.times; i++) await Promise.all([labAct(s.spell, dollEl), labAct(s.spell, dog)]);
+      }
     }
     casting = false; document.getElementById("run").disabled = false;
 
@@ -2053,7 +2061,7 @@ function labScreen() {
         ${G.names.map((n, i) => `<button class="pill" data-w="${i}" aria-pressed="${i === G.labWho}">${esc(n)}</button>`).join("")}</div>
     </div>
     <div class="labmods" id="labmods">${modsHtml()}</div>
-    <div class="labstage"><div id="labdoll" style="--walk:${walkSecs(G.labSpeed)}">${doll(o)}</div><img class="buddy" src="lily-think.png" alt=""></div>
+    <div class="labstage"><div id="labdoll" style="--walk:${walkSecs(G.labSpeed)}">${doll(o)}</div><img class="buddy" src="lily-think.png" alt=""><img class="harper" id="harper" src="harper.svg" alt="Harper the dog"></div>
     <div class="labcard card" id="labcard"></div>`;
   bindMenu(false);
   document.querySelectorAll("#labwho .pill").forEach(b => b.addEventListener("click", () => {
